@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='utf-8'?>
+<metadata xml:lang="zh">
+  <Esri>
+    <CreaDate>20261211</CreaDate>
+    <CreaTime>15295700</CreaTime>
+    <ArcGISFormat>1.0</ArcGISFormat>
+    <SyncOnce>TRUE</SyncOnce>
+    <ModDate>20261211</ModDate>
+    <ModTime>152957</ModTime>
+  </Esri>
+  <tool name="CoastalBlueCarbon" displayname="沿海蓝碳 (Coastal Blue Carbon)" toolboxalias="invest">
+    <parameters>
+      <param name="load_paramset_file" displayname="从参数集/日志自动填充参数 (Load .invs.json / Logfile)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;可选：选择一个 InVEST 参数集 (.invs.json) 或运行日志 (.txt)，工具将自动填充对应参数。&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="workspace_dir" displayname="workspace directory" type="Required" direction="Input" datatype="Folder">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;将写入所有模型输出文件的文件夹。如果这个文件夹不存在，将创建它。如果数据已经存在于文件夹中，它将被覆盖。&lt;/P&gt;&lt;P&gt;The folder where all the model&amp;#x27;s output files will be written. If this folder does not exist, it will be created. If data already exists in the folder, it will be overwritten.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="results_suffix" displayname="文件后缀 (file suffix)" type="Optional" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;后缀，它将附加到所有输出文件名。区分模型运行很有用。&lt;/P&gt;&lt;P&gt;Suffix that will be appended to all output file names. Useful to differentiate between model runs.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="landcover_snapshot_csv" displayname="土地覆盖快照表 (landcover snapshots table)" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;一个将快照年份与相应的LULC地图相联系的表格。&lt;/P&gt;&lt;P&gt;A table mapping snapshot years to corresponding LULC maps.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): snapshot_year (integer), raster_path (raster)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="biophysical_table_path" displayname="生物物理表 (biophysical table)" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;每个LULC类别的生物物理特性表。&lt;/P&gt;&lt;P&gt;Table of biophysical properties for each LULC class.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): lucode (integer), lulc-class (string), biomass-initial (number), soil-initial (number), litter-initial (number), biomass-half-life (number), biomass-low-impact-disturb (ratio), biomass-med-impact-disturb (ratio), biomass-high-impact-disturb (ratio), biomass-yearly-accumulation (number), soil-half-life (number), soil-low-impact-disturb (ratio), soil-med-impact-disturb (ratio), soil-high-impact-disturb (ratio), soil-yearly-accumulation (number), litter-yearly-accumulation (number)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="landcover_transitions_table" displayname="土地覆盖转换表 (landcover transitions table)" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;当一种LULC类型过渡到另一种LULC类型时，一个过渡矩阵映射出所经历的碳行动的类型。&lt;/P&gt;&lt;P&gt;A transition matrix mapping the type of carbon action undergone when one LULC type transitions to another.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): lulc-class (string), [LULC CODE] (option_string)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="analysis_year" displayname="分析年 (analysis year)" type="Optional" direction="Input" datatype="Long">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;一个可用于将分析延伸到最后一个快照年之后的年份。如果使用，模型假定碳在最后一个快照年之后将继续积累或排放，直到分析年。该值必须大于最后快照年。&lt;/P&gt;&lt;P&gt;A year that may be used to extend the analysis beyond the last snapshot year. If used, the model assumes that carbon will continue to accumulate or emit after the last snapshot year until the analysis year. This value must be greater than the final snapshot year.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="do_economic_analysis" displayname="运行估值模型 (run valuation)" type="Optional" direction="Input" datatype="Boolean">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;启用基于年度价格表的碳价格，或初始价格和年度利率的净现值分析。&lt;/P&gt;&lt;P&gt;Enable net present valuation analysis based on carbon prices from either a yearly price table, or an initial price and yearly interest rate.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="use_price_table" displayname="使用价格表 (use price table)" type="Optional" direction="Input" datatype="Boolean">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;使用年度价格表，而不是初始价格和利率，以表明随着时间推移的碳价值。&lt;/P&gt;&lt;P&gt;Use a yearly price table, rather than an initial price and interest rate, to indicate carbon value over time.&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): do_economic_analysis&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="price" displayname="价格 (price) [currency units/Mt]" type="Optional" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;基线年的CO2E价格。如果选择 &amp;quot;做估值 &amp;quot;且不选择 &amp;quot;使用价格表&amp;quot;，则需要。&lt;/P&gt;&lt;P&gt;The price of CO2E at the baseline year. Required if Do Valuation is selected and Use Price Table is not selected.&lt;/P&gt;&lt;P&gt;单位 (Units): currency units/Mt&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): do_economic_analysis and (not use_price_table)&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): do_economic_analysis and not use_price_table&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="inflation_rate" displayname="利率 (interest rate)" type="Optional" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;CO2E价格的年度增长。如果选择 &amp;quot;做估值 &amp;quot;且不选择 &amp;quot;使用价格表&amp;quot;，则需要。&lt;/P&gt;&lt;P&gt;Annual increase in the price of CO2E. Required if Do Valuation is selected and Use Price Table is not selected.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): do_economic_analysis and (not use_price_table)&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): do_economic_analysis and not use_price_table&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="price_table_path" displayname="价格表 (price table)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;从基线年到最终快照或分析年每年的CO2E价格表。如果选择 &amp;quot;做估值 &amp;quot;并选择 &amp;quot;使用价格表&amp;quot;，则需要。&lt;/P&gt;&lt;P&gt;Table of annual CO2E prices for each year from the baseline year to the final snapshot or analysis year. Required if Do Valuation is selected and Use Price Table is selected.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): use_price_table&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): use_price_table&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): year (number), price (number)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="discount_rate" displayname="折现率 (discount rate)" type="Optional" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;碳价格的年度折扣率。在基线年之后每年复利。如果选择运行评估，则需要。&lt;/P&gt;&lt;P&gt;Annual discount rate on the price of carbon. This is compounded each year after the baseline year. Required if Run Valuation is selected.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): do_economic_analysis&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): do_economic_analysis&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+    </parameters>
+    <summary>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/coastal_blue_carbon.html&lt;/P&gt;&lt;/DIV&gt;</summary>
+    <usage>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;模型 ID: coastal_blue_carbon | Python 模块: natcap.invest.coastal_blue_carbon.coastal_blue_carbon&lt;/P&gt;&lt;P&gt;支持直接输入 ArcGIS Pro 地图图层、File Geodatabase (.gdb) 栅格/要素及标准 GeoTIFF/Shapefile/GeoPackage。&lt;/P&gt;&lt;P&gt;主要输出文件 (Outputs):&lt;/P&gt;&lt;P&gt;  • output/carbon-accumulation-between-[YEAR1]-and-[YEAR2].tif: Amount of CO2E accumulated between the two specified years.&lt;/P&gt;&lt;P&gt;  • output/carbon-emissions-between-[YEAR1]-and-[YEAR2].tif: Amount of CO2E lost to disturbance between the two specified years.&lt;/P&gt;&lt;P&gt;  • output/carbon-stock-at-[YEAR].tif: Sum of the 3 carbon pools for each LULC for the specified year&lt;/P&gt;&lt;P&gt;  • output/total-net-carbon-sequestration-between-[YEAR1]-and-[YEAR2].tif: Total carbon sequestration between the two specified years, based on accumulation minus emissions during that time period.&lt;/P&gt;&lt;P&gt;  • output/total-net-carbon-sequestration.tif: Total carbon sequestration over the whole time period between the Baseline and either the latest Snapshot Year or the Analysis Year, based on accumulation minus emissions.&lt;/P&gt;&lt;P&gt;  • output/net-present-value-at-[YEAR].tif: Monetary value of carbon sequestration in a given year.&lt;/P&gt;&lt;P&gt;  • intermediate/stocks-[POOL]-[YEAR].tif: The carbon stocks available at the beginning of the year noted in the filename.&lt;/P&gt;&lt;P&gt;  • intermediate/accumulation-[POOL]-[YEAR].tif: The spatial distribution of rates of carbon accumulation in the given pool at the given year. Years will represent the snapshot years in which the accumulation raster takes effect.&lt;/P&gt;&lt;P&gt;  • intermediate/emissions-[POOL]-[YEAR].tif: The spatial distribution of rates of carbon emission in the given pool at the given year. Years will represent the snapshot years in which the accumulation raster takes effect.&lt;/P&gt;&lt;P&gt;  • intermediate/halflife-[POOL]-[YEAR].tif: A raster of the spatial distribution of the half-lives of carbon in the pool mentioned at the given snapshot year.&lt;/P&gt;&lt;P&gt;  • intermediate/disturbance-magnitude-[POOL]-[YEAR].tif: The proportion of carbon disturbed in the given pool in the given snapshot year.&lt;/P&gt;&lt;P&gt;  • intermediate/disturbance-volume-[POOL]-[YEAR].tif: the volume of the carbon disturbed in the snapshot year. This is a function of the carbon stocks at the year prior and the disturbance magnitude in the given snapshot year.&lt;/P&gt;&lt;/DIV&gt;</usage>
+  </tool>
+  <dataIdInfo>
+    <idCitation>
+      <resTitle>沿海蓝碳 (Coastal Blue Carbon)</resTitle>
+    </idCitation>
+    <idAbs>官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/coastal_blue_carbon.html</idAbs>
+  </dataIdInfo>
+</metadata>

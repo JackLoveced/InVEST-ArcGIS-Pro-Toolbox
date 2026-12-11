@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+<metadata xml:lang="zh">
+  <Esri>
+    <CreaDate>20261211</CreaDate>
+    <CreaTime>15300300</CreaTime>
+    <ArcGISFormat>1.0</ArcGISFormat>
+    <SyncOnce>TRUE</SyncOnce>
+    <ModDate>20261211</ModDate>
+    <ModTime>153003</ModTime>
+  </Esri>
+  <tool name="RunDatastackTool" displayname="从参数集/归档直接运行 (Run from Datastack)" toolboxalias="invest">
+    <parameters>
+      <param name="datastack_path" displayname="参数集 / 归档 / 日志文件 (.invs.json / .tar.gz / .txt)" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;参数集 / 归档 / 日志文件 (.invs.json / .tar.gz / .txt)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="workspace_override" displayname="覆盖工作空间目录 (Override Workspace, 可选)" type="Optional" direction="Input" datatype="Folder">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;覆盖工作空间目录 (Override Workspace, 可选)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="generate_report" displayname="生成 HTML 结果报告 (Generate HTML Report)" type="Optional" direction="Input" datatype="Boolean">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;生成 HTML 结果报告 (Generate HTML Report)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="generate_metadata" displayname="生成 GeoMetaMaker 元数据 (Generate Metadata)" type="Optional" direction="Input" datatype="Boolean">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;生成 GeoMetaMaker 元数据 (Generate Metadata)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="add_outputs_to_map" displayname="运行后自动加载空间结果到当前地图 (Add Outputs to Map)" type="Optional" direction="Input" datatype="Boolean">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;运行后自动加载空间结果到当前地图 (Add Outputs to Map)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+    </parameters>
+    <summary>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;读取 .invs.json 参数集、.invest.tar.gz 归档或运行日志并直接执行对应 InVEST 模型。&lt;/P&gt;&lt;/DIV&gt;</summary>
+  </tool>
+  <dataIdInfo>
+    <idCitation>
+      <resTitle>从参数集/归档直接运行 (Run from Datastack)</resTitle>
+    </idCitation>
+  </dataIdInfo>
+</metadata>

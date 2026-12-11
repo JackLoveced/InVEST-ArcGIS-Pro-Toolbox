@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<metadata xml:lang="zh">
+  <Esri>
+    <CreaDate>20261211</CreaDate>
+    <CreaTime>15300300</CreaTime>
+    <ArcGISFormat>1.0</ArcGISFormat>
+    <SyncOnce>TRUE</SyncOnce>
+    <ModDate>20261211</ModDate>
+    <ModTime>153003</ModTime>
+  </Esri>
+  <tool name="SyncModelsTool" displayname="同步模型清单与插件 (Sync Models &amp; Plugins)" toolboxalias="invest">
+    <parameters>
+      <param name="regenerate_xml" displayname="同时重新生成 .pyt.xml 工具帮助元数据 (Regenerate PYT XML)" type="Optional" direction="Input" datatype="Boolean">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;同时重新生成 .pyt.xml 工具帮助元数据 (Regenerate PYT XML)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+    </parameters>
+    <summary>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;重新扫描 _invest_env 中的 natcap.invest.models（含第三方 invest-* 插件），更新 models_manifest.json 并重新生成全部 .pyt.xml 帮助文档。&lt;/P&gt;&lt;/DIV&gt;</summary>
+  </tool>
+  <dataIdInfo>
+    <idCitation>
+      <resTitle>同步模型清单与插件 (Sync Models &amp; Plugins)</resTitle>
+    </idCitation>
+  </dataIdInfo>
+</metadata>

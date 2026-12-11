@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='utf-8'?>
+<metadata xml:lang="zh">
+  <Esri>
+    <CreaDate>20261211</CreaDate>
+    <CreaTime>15295700</CreaTime>
+    <ArcGISFormat>1.0</ArcGISFormat>
+    <SyncOnce>TRUE</SyncOnce>
+    <ModDate>20261211</ModDate>
+    <ModTime>152957</ModTime>
+  </Esri>
+  <tool name="EnvSetupTool" displayname="环境安装、诊断与设置 (Environment &amp; Settings)" toolboxalias="invest">
+    <parameters>
+      <param name="action" displayname="操作模式 (Action)" type="Required" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;操作模式 (Action)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="python_exe" displayname="InVEST Python 解释器路径 (填 auto 自动定位便携环境)" type="Optional" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;InVEST Python 解释器路径 (填 auto 自动定位便携环境)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="language" displayname="工具箱界面语言 (Display Language)" type="Optional" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;工具箱界面语言 (Display Language)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="default_n_workers" displayname="默认并行工作进程数 (Default n_workers)" type="Optional" direction="Input" datatype="Long">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;默认并行工作进程数 (Default n_workers)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="contact_name" displayname="元数据联系人姓名 (GeoMetaMaker Contact Name)" type="Optional" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;元数据联系人姓名 (GeoMetaMaker Contact Name)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="contact_email" displayname="元数据联系人邮箱 (GeoMetaMaker Contact Email)" type="Optional" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;元数据联系人邮箱 (GeoMetaMaker Contact Email)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="license_title" displayname="元数据默认许可名称 (GeoMetaMaker License Title)" type="Optional" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;元数据默认许可名称 (GeoMetaMaker License Title)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+    </parameters>
+    <summary>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;诊断或修复独立 natcap.invest 运行环境 (_invest_env)，自动检测当前 ArcGIS Pro 版本、验证 GDAL/PROJ 及 C++ 扩展，设置界面语言与 GeoMetaMaker 元数据配置。&lt;/P&gt;&lt;/DIV&gt;</summary>
+  </tool>
+  <dataIdInfo>
+    <idCitation>
+      <resTitle>环境安装、诊断与设置 (Environment &amp; Settings)</resTitle>
+    </idCitation>
+  </dataIdInfo>
+</metadata>

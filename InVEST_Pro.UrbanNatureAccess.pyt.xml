@@ -1,0 +1,86 @@
+<?xml version='1.0' encoding='utf-8'?>
+<metadata xml:lang="zh">
+  <Esri>
+    <CreaDate>20261211</CreaDate>
+    <CreaTime>15295700</CreaTime>
+    <ArcGISFormat>1.0</ArcGISFormat>
+    <SyncOnce>TRUE</SyncOnce>
+    <ModDate>20261211</ModDate>
+    <ModTime>152957</ModTime>
+  </Esri>
+  <tool name="UrbanNatureAccess" displayname="城市自然接触 (Urban Nature Access)" toolboxalias="invest">
+    <parameters>
+      <param name="load_paramset_file" displayname="从参数集/日志自动填充参数 (Load .invs.json / Logfile)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;可选：选择一个 InVEST 参数集 (.invs.json) 或运行日志 (.txt)，工具将自动填充对应参数。&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="workspace_dir" displayname="workspace directory" type="Required" direction="Input" datatype="Folder">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;将写入所有模型输出文件的文件夹。如果这个文件夹不存在，将创建它。如果数据已经存在于文件夹中，它将被覆盖。&lt;/P&gt;&lt;P&gt;The folder where all the model&amp;#x27;s output files will be written. If this folder does not exist, it will be created. If data already exists in the folder, it will be overwritten.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="results_suffix" displayname="文件后缀 (file suffix)" type="Optional" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;后缀，它将附加到所有输出文件名。区分模型运行很有用。&lt;/P&gt;&lt;P&gt;Suffix that will be appended to all output file names. Useful to differentiate between model runs.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="lulc_raster_path" displayname="土地使用/土地覆盖 (land use/land cover)" type="Required" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;A map of LULC codes. Each land use/land cover type must be assigned a unique integer code. All values in this raster must have corresponding entries in the LULC attribute table. For this model in particular, the urban nature types are of importance.  Non-nature types are not required to be uniquely identified. All outputs will be produced at the resolution of this raster.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="lulc_attribute_table" displayname="LULC attribute table" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;A table identifying which LULC codes represent urban nature. All LULC classes in the Land Use Land Cover raster MUST have corresponding values in this table.  Each row is a land use land cover class.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): lucode (integer), urban_nature (ratio), search_radius_m (number)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="population_raster_path" displayname="population raster [count]" type="Required" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;A raster representing the number of inhabitants per pixel.&lt;/P&gt;&lt;P&gt;单位 (Units): count&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="admin_boundaries_vector_path" displayname="administrative boundaries" type="Required" direction="Input" datatype="Feature Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;代表行政单位的向量。表示行政单位的多边形不应重叠。重叠的管理几何可能会导致意外结果，因此不应重叠。&lt;/P&gt;&lt;P&gt;A vector representing administrative units. Polygons representing administrative units should not overlap. Overlapping administrative geometries may cause unexpected results and for this reason should not overlap.&lt;/P&gt;&lt;P&gt;允许几何类型 (Geometry): MULTIPOLYGON, POLYGON&lt;/P&gt;&lt;P&gt;矢量字段规范 (Fields): pop_[POP_GROUP] (ratio)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="population_group_radii_table" displayname="population group radii table" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;将人口组与人口组成员平均寻找城市自然的距离（米）相关联的表。运行按人口组定义搜索半径的模型时需要。&lt;/P&gt;&lt;P&gt;A table associating population groups with the distance in meters that members of the population group will, on average, travel to find urban nature.  Required when running the model with search radii defined per population group.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): search_radius_mode == &amp;quot;radius per population group&amp;quot;&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): search_radius_mode == &amp;quot;radius per population group&amp;quot;&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): pop_group (string), search_radius_m (number)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="urban_nature_demand" displayname="urban nature demand per capita [m²]" type="Required" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;每个居民应该接触的城市自然的数量。这通常由当地的城市规划文件来定义。&lt;/P&gt;&lt;P&gt;The amount of urban nature that each resident should have access to. This is often defined by local urban planning documents.&lt;/P&gt;&lt;P&gt;单位 (Units): m²&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): value &amp;gt; 0&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="aggregate_by_pop_group" displayname="Aggregate by population groups" type="Optional" direction="Input" datatype="Boolean">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;是否在每个行政单位内按人口组汇总统计数据。如果选中，将从用户定义的行政边界向量的字段中读取人口组。如果搜索半径由人群定义，则此选项是隐含的。&lt;/P&gt;&lt;P&gt;Whether to aggregate statistics by population group within each administrative unit. If selected, population groups will be read from the fields of the user-defined administrative boundaries vector. This option is implied if the search radii are defined by population groups.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="search_radius_mode" displayname="search radius mode" type="Required" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;要使用的搜索半径类型。&lt;/P&gt;&lt;P&gt;The type of search radius to use.&lt;/P&gt;&lt;P&gt;可选值 (Options):&lt;/P&gt;&lt;P&gt;  • uniform radius (Uniform radius): The search radius is the same for all types of urban nature.&lt;/P&gt;&lt;P&gt;  • radius per urban nature class (Radius defined per urban nature class): The search radius is defined for each distinct urban nature LULC classification.&lt;/P&gt;&lt;P&gt;  • radius per population group (Radius defined per population group): The search radius is defined for each distinct population group.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="decay_function" displayname="decay function" type="Required" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Pixels within the search radius of an urban nature pixel have a distance-weighted contribution to an urban nature pixel according to the selected distance-weighting function.&lt;/P&gt;&lt;P&gt;可选值 (Options):&lt;/P&gt;&lt;P&gt;  • density (density): Contributions to an urban nature pixel decrease faster as distances approach the search radius. Weights are calculated by &amp;quot;weight = 0.75 * (1-(pixel_dist / search_radius)^2)&amp;quot;&lt;/P&gt;&lt;P&gt;  • dichotomy (dichotomy): All pixels within the search radius contribute equally to an urban nature pixel.&lt;/P&gt;&lt;P&gt;  • exponential (exponential): Contributions to an urban nature pixel decrease exponentially, where &amp;quot;weight = e^(-pixel_dist / search_radius)&amp;quot;&lt;/P&gt;&lt;P&gt;  • gaussian (Gaussian): Contributions to an urban nature pixel decrease according to a normal (&amp;quot;gaussian&amp;quot;) distribution with a sigma of 3.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="search_radius" displayname="uniform search radius [m]" type="Optional" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;在统一搜索半径下运行模型时使用的搜索半径。使用统一搜索半径运行模型时需要。单位为米。&lt;/P&gt;&lt;P&gt;The search radius to use when running the model under a uniform search radius. Required when running the model with a uniform search radius. Units are in meters.&lt;/P&gt;&lt;P&gt;单位 (Units): m&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): search_radius_mode == &amp;quot;uniform radius&amp;quot;&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): search_radius_mode == &amp;quot;uniform radius&amp;quot;&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): value &amp;gt; 0&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+    </parameters>
+    <summary>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;
+    The InVEST Urban Nature Access model allows for examination of access to
+    the recreational, social, psychological, and physical health benefits of
+    nature. Assessing nature-based recreation and its health benefits first
+    requires an understanding of both the &amp;quot;supply&amp;quot; of urban nature and
+    &amp;quot;demand&amp;quot; for urban nature. The supply is determined by the type, size,
+    proximity, and quality of urban nature, while the demand depends on
+    people&amp;#x27;s preferences or local policy requirements/urban planning
+    standards. The InVEST Urban Nature Access model provides a measure of
+    both supply and demand for urban nature, as well as the supply-demand
+    balance, which quantifies the extent to which supply meets demand at
+    the individual, administrative, and city levels.
+    &lt;/P&gt;&lt;P&gt;官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/urban_nature_access.html&lt;/P&gt;&lt;/DIV&gt;</summary>
+    <usage>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;模型 ID: urban_nature_access | Python 模块: natcap.invest.urban_nature_access.urban_nature_access&lt;/P&gt;&lt;P&gt;支持直接输入 ArcGIS Pro 地图图层、File Geodatabase (.gdb) 栅格/要素及标准 GeoTIFF/Shapefile/GeoPackage。&lt;/P&gt;&lt;P&gt;主要输出文件 (Outputs):&lt;/P&gt;&lt;P&gt;  • output/urban_nature_supply_percapita.tif: The calculated supply per capita of urban nature.&lt;/P&gt;&lt;P&gt;  • output/urban_nature_demand.tif: The required area of urban nature needed by the population residing in each pixel in order to fully satisfy their urban nature needs. Higher values indicate a greater demand for accessible urban nature from the surrounding area.&lt;/P&gt;&lt;P&gt;  • output/urban_nature_balance_totalpop.tif: The urban nature balance for the total population in a pixel. Positive values indicate an oversupply of urban nature relative to the stated urban nature demand. Negative values indicate an undersupply of urban nature relative to the stated urban nature demand. This output is of particular relevance to understand the total amount of nature deficit for the population in a particular pixel.&lt;/P&gt;&lt;P&gt;  • output/urban_nature_balance_percapita.tif: The urban nature balance per capita in a pixel.&lt;/P&gt;&lt;P&gt;  • output/admin_boundaries.gpkg: A copy of the user&amp;#x27;s administrative boundaries vector with a single layer.&lt;/P&gt;&lt;P&gt;  • output/urban_nature_balance_[POP_GROUP].tif: 正像素值表示相对于规定的城市自然需求，人口群体POP_GROUP的城市自然供过于求。负值表示相对于规定的城市自然需求，人口群体POP_GROUP的城市自然供给不足。 (Positive pixel values indicate an oversupply of urban nature for the population group POP_GROUP relative to the stated urban nature demand. Negative values indicate an undersupply of urban nature for the population group POP_GROUP relative to the stated urban nature demand.)&lt;/P&gt;&lt;P&gt;  • output/urban_nature_balance_percapita_[POP_GROUP].tif: Per-capita urban nature balance for each population group.&lt;/P&gt;&lt;P&gt;  • output/accessible_urban_nature.tif: 在定义的半径内可用的绿地面积，由选定的衰减函数加权。 (The area of greenspace available within the defined radius, weighted by the selected decay function.)&lt;/P&gt;&lt;P&gt;  • output/accessible_urban_nature_lucode_[LUCODE].tif: 在与城市自然等级LUCODE相关的半径范围内可用的绿地面积，由选定的衰减函数进行加权。 (The area of greenspace available within the radius associated with urban nature class LUCODE, weighted by the selected decay function.)&lt;/P&gt;&lt;P&gt;  • output/accessible_urban_nature_to_[POP_GROUP].tif: 在与组POP_GROUP相关的半径内可用的绿地面积，由所选衰减函数加权。 (The area of greenspace available within the radius associated with group POP_GROUP, weighted by the selected decay function.)&lt;/P&gt;&lt;P&gt;  • intermediate/aligned_lulc.tif: A copy of the user&amp;#x27;s land use land cover raster. If the user-supplied LULC has non-square pixels, they will be resampled to square pixels in this raster.&lt;/P&gt;&lt;P&gt;  • intermediate/aligned_population.tif: The user&amp;#x27;s population raster, aligned to the same resolution and dimensions as the aligned LULC.&lt;/P&gt;&lt;/DIV&gt;</usage>
+  </tool>
+  <dataIdInfo>
+    <idCitation>
+      <resTitle>城市自然接触 (Urban Nature Access)</resTitle>
+    </idCitation>
+    <idAbs>
+    The InVEST Urban Nature Access model allows for examination of access to
+    the recreational, social, psychological, and physical health benefits of
+    nature. Assessing nature-based recreation and its health benefits first
+    requires an understanding of both the "supply" of urban nature and
+    "demand" for urban nature. The supply is determined by the type, size,
+    proximity, and quality of urban nature, while the demand depends on
+    people's preferences or local policy requirements/urban planning
+    standards. The InVEST Urban Nature Access model provides a measure of
+    both supply and demand for urban nature, as well as the supply-demand
+    balance, which quantifies the extent to which supply meets demand at
+    the individual, administrative, and city levels.
+    </idAbs>
+  </dataIdInfo>
+</metadata>

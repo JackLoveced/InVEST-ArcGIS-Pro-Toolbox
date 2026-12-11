@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8'?>
+<metadata xml:lang="zh">
+  <Esri>
+    <CreaDate>20261211</CreaDate>
+    <CreaTime>15300300</CreaTime>
+    <ArcGISFormat>1.0</ArcGISFormat>
+    <SyncOnce>TRUE</SyncOnce>
+    <ModDate>20261211</ModDate>
+    <ModTime>153003</ModTime>
+  </Esri>
+  <tool name="BuildDatastackArchiveTool" displayname="打包参数与数据归档 (Build Datastack Archive)" toolboxalias="invest">
+    <parameters>
+      <param name="paramset_path" displayname="输入参数集文件 (.invs.json)" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;输入参数集文件 (.invs.json)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="archive_path" displayname="输出归档文件路径 (.tar.gz)" type="Required" direction="Output" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;输出归档文件路径 (.tar.gz)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+    </parameters>
+    <summary>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;将 .invs.json 及其引用的全部栅格/矢量/表格打包为可移植的 .tar.gz 归档。&lt;/P&gt;&lt;/DIV&gt;</summary>
+  </tool>
+  <dataIdInfo>
+    <idCitation>
+      <resTitle>打包参数与数据归档 (Build Datastack Archive)</resTitle>
+    </idCitation>
+  </dataIdInfo>
+</metadata>

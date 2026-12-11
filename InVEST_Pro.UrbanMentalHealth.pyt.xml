@@ -1,0 +1,82 @@
+<?xml version='1.0' encoding='utf-8'?>
+<metadata xml:lang="zh">
+  <Esri>
+    <CreaDate>20261211</CreaDate>
+    <CreaTime>15295700</CreaTime>
+    <ArcGISFormat>1.0</ArcGISFormat>
+    <SyncOnce>TRUE</SyncOnce>
+    <ModDate>20261211</ModDate>
+    <ModTime>152957</ModTime>
+  </Esri>
+  <tool name="UrbanMentalHealth" displayname="Urban Mental Health" toolboxalias="invest">
+    <parameters>
+      <param name="load_paramset_file" displayname="从参数集/日志自动填充参数 (Load .invs.json / Logfile)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;可选：选择一个 InVEST 参数集 (.invs.json) 或运行日志 (.txt)，工具将自动填充对应参数。&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="workspace_dir" displayname="workspace directory" type="Required" direction="Input" datatype="Folder">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;将写入所有模型输出文件的文件夹。如果这个文件夹不存在，将创建它。如果数据已经存在于文件夹中，它将被覆盖。&lt;/P&gt;&lt;P&gt;The folder where all the model&amp;#x27;s output files will be written. If this folder does not exist, it will be created. If data already exists in the folder, it will be overwritten.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="results_suffix" displayname="文件后缀 (file suffix)" type="Optional" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;后缀，它将附加到所有输出文件名。区分模型运行很有用。&lt;/P&gt;&lt;P&gt;Suffix that will be appended to all output file names. Useful to differentiate between model runs.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="aoi_path" displayname="感兴趣的区域 (area of interest)" type="Required" direction="Input" datatype="Feature Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Map of the area over which to run the model. Ideally, this vector should contain non-overlapping administrative units. The AOI must be smaller than the raster inputs by at least the search radius to ensure correct edge pixel calculation, as InVEST will buffer your AOI by the `search_radius` to determine the processing area. Final outputs will be clipped to this AOI.&lt;/P&gt;&lt;P&gt;允许几何类型 (Geometry): MULTIPOLYGON, POLYGON&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="population_raster" displayname="population [people]" type="Required" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Gridded population data representing the number of people per pixel.&lt;/P&gt;&lt;P&gt;单位 (Units): people&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="search_radius" displayname="search radius [m]" type="Required" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Distance used to define the surrounding area of a person&amp;#x27;s residence that best represents daily exposure to nearby nature. A population pixel serves as a spatial proxy for a residential location.&lt;/P&gt;&lt;P&gt;单位 (Units): m&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): value &amp;gt; 0&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="effect_size" displayname="health effect size" type="Required" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Health indicator-specific effect size representing the relationship between nature exposure and the mental health outcome, given as relative risk associated with a 0.1 increase in NDVI. If the user has an effect size value as an odds ratio, see User&amp;#x27;s Guide.&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): value &amp;gt; 0 and value &amp;lt;= 1&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="baseline_prevalence_vector" displayname="baseline prevalence" type="Required" direction="Input" datatype="Feature Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Baseline prevalence (or incidence) rates of specific mental health outcomes (e.g., depression or anxiety) across administrative units within the study area. This data allows the model to estimate preventable cases by comparing current rates with those projected under improved nature exposure scenarios.&lt;/P&gt;&lt;P&gt;允许几何类型 (Geometry): MULTIPOLYGON, POLYGON&lt;/P&gt;&lt;P&gt;矢量字段规范 (Fields): risk_rate (ratio)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="health_cost_rate" displayname="health cost rate [currency units]" type="Optional" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Societal cost (e.g., in USD PPP) per case for the mental health outcome. This data enables the model to estimate the economic value of preventable cases under different urban nature scenarios. Cost can be specified at national, regional, or local levels depending on data availability.&lt;/P&gt;&lt;P&gt;单位 (Units): currency units&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): value &amp;gt; 0&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="model_option" displayname="选项 (option)" type="Required" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Land use scenario options which incorporate the following rasters as inputs: (1) baseline and alternate Land Use/Land Cover, or (2) baseline and alternate NDVI.&lt;/P&gt;&lt;P&gt;可选值 (Options):&lt;/P&gt;&lt;P&gt;  • lulc (Baseline &amp;amp; Alternate LULC)&lt;/P&gt;&lt;P&gt;  • ndvi (Baseline &amp;amp; Alternate NDVI)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="ndvi_base" displayname="baseline NDVI" type="Optional" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Map of NDVI under current or baseline conditions. This raster should extend beyond the AOI by at least the search radius distance.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): model_option!=&amp;#x27;lulc&amp;#x27;&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="ndvi_alt" displayname="alternate NDVI" type="Optional" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Map of NDVI under future or counterfactual conditions. This raster should extend beyond the AOI by at least the search radius distance.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): model_option==&amp;#x27;ndvi&amp;#x27;&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): model_option==&amp;#x27;ndvi&amp;#x27;&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="lulc_base" displayname="baseline land use/land cover" type="Optional" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Map of land use/land cover codes under current or baseline conditions. This raster should extend beyond the AOI by at least the search radius distance. If an LULC attribute table is provided, all values in this raster must have corresponding entries. When using the NDVI option, this raster may be used to mask out excluded land cover types (such as water) based on an accompanying LULC attribute table.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): model_option==&amp;#x27;lulc&amp;#x27; or lulc_attr_csv&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="lulc_alt" displayname="alternate land use/land cover" type="Optional" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Map of land use/land cover codes under future or counterfactual conditions. Each land use/land cover type must be assigned a unique integer code. If an LULC attribute table is used, all values in this raster must have corresponding entries. This raster should extend beyond the AOI by at least the search radius distance.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): model_option==&amp;#x27;lulc&amp;#x27;&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): model_option==&amp;#x27;lulc&amp;#x27; or lulc_base&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="lulc_attr_csv" displayname="LULC attribute table" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;A table mapping unique LULC codes to NDVI values and stating whether the LULC class should be excluded (0 for keeping, and 1 for excluding). Typically, water is excluded and other land cover types are kept. NDVI values are only required if model_option is &amp;#x27;lulc&amp;#x27; and a base NDVI raster is not provided.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): model_option==&amp;#x27;lulc&amp;#x27; or (model_option!=&amp;#x27;lulc&amp;#x27; and lulc_base)&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): model_option==&amp;#x27;lulc&amp;#x27; or lulc_base&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): lucode (integer), exclude (boolean), ndvi (number)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+    </parameters>
+    <summary>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;
+    The InVEST Urban Mental Health model estimates the impacts of nature
+    exposure, and more specifically residential greenness, on mental health.
+    Residential nature exposure is defined as the average NDVI within a
+    distance of a residence that benefits human mental health. The mental
+    health model calculates the preventable mental disorder cases at the pixel
+    level, based on the selected urban greening scenario.
+    &lt;/P&gt;&lt;P&gt;官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/urban_mental_health.html&lt;/P&gt;&lt;/DIV&gt;</summary>
+    <usage>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;模型 ID: urban_mental_health | Python 模块: natcap.invest.urban_mental_health.urban_mental_health&lt;/P&gt;&lt;P&gt;支持直接输入 ArcGIS Pro 地图图层、File Geodatabase (.gdb) 栅格/要素及标准 GeoTIFF/Shapefile/GeoPackage。&lt;/P&gt;&lt;P&gt;主要输出文件 (Outputs):&lt;/P&gt;&lt;P&gt;  • output/preventable_cases.tif: Preventable cases at pixel level. A negative value indicates &amp;quot;excess&amp;quot; or &amp;quot;additional&amp;quot; cases.&lt;/P&gt;&lt;P&gt;  • output/preventable_cost.tif: Preventable cost at pixel level. The currency unit will be the same as that in the health cost rate input. A negative value indicates an additional cost.&lt;/P&gt;&lt;P&gt;  • output/preventable_cases_cost_sum.gpkg: Aggregated total preventable cases, and total preventable costs by sub-region (e.g., census tract or zip code) within the area of interest.&lt;/P&gt;&lt;P&gt;  • output/preventable_cases_cost_sum.csv: Aggregated total preventable cases and total preventable costs by sub-region (e.g., census tract or zip code) within the area of interest, with an additional row showing the total cases for the entire area (e.g., city). Cost units are same as input health_cost_rate.&lt;/P&gt;&lt;P&gt;  • intermediate/baseline_cases.tif: Baseline number of cases of the mental health outcome per pixel, calculated as the rasterized baseline prevalence rate multiplied by the population in each pixel. This raster represents the expected number of cases under baseline conditions and is used to estimatepreventable cases under the alternate/counterfactual scenario.&lt;/P&gt;&lt;P&gt;  • intermediate/baseline_prevalence.tif: Rasterized baseline prevalence (or incidence) rate of the mental health outcome. Pixel values are taken from the `risk_rate` field of the baseline prevalence vector, so each pixel within a polygon is assigned that polygon&amp;#x27;s baseline rate.&lt;/P&gt;&lt;P&gt;  • intermediate/delta_ndvi.tif: Difference between alternate and baseline NDVI raster.&lt;/P&gt;&lt;P&gt;  • intermediate/kernel.tif: Binary raster representing the dichotomous kernel that is convolved with the NDVI rasters to calculate the average NDVI within search_radius of each pixel.&lt;/P&gt;&lt;P&gt;  • intermediate/lulc_base_aligned.tif: Aligned and resampled baseline LULC raster.&lt;/P&gt;&lt;P&gt;  • intermediate/lulc_alt_aligned.tif: Aligned and resampled alternate LULC raster&lt;/P&gt;&lt;P&gt;  • intermediate/lulc_base_mask.tif: Binary mask based on baseline LULC raster where 1 indicates pixels to be masked out based on `exclude` field in the LULC attribute table. This is used to mask the baseline NDVI raster (and the alternate NDVI raster if lulc_alt not provided).&lt;/P&gt;&lt;P&gt;  • intermediate/lulc_alt_mask.tif: Binary mask based on alternate LULC raster where 1 indicates pixels to be masked out based on `exclude` field in the LULC attribute table. This is used to mask the alternate NDVI rasters.&lt;/P&gt;&lt;/DIV&gt;</usage>
+  </tool>
+  <dataIdInfo>
+    <idCitation>
+      <resTitle>Urban Mental Health</resTitle>
+    </idCitation>
+    <idAbs>
+    The InVEST Urban Mental Health model estimates the impacts of nature
+    exposure, and more specifically residential greenness, on mental health.
+    Residential nature exposure is defined as the average NDVI within a
+    distance of a residence that benefits human mental health. The mental
+    health model calculates the preventable mental disorder cases at the pixel
+    level, based on the selected urban greening scenario.
+    </idAbs>
+  </dataIdInfo>
+</metadata>

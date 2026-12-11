@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<metadata xml:lang="zh">
+  <Esri>
+    <CreaDate>20261211</CreaDate>
+    <CreaTime>15295700</CreaTime>
+    <ArcGISFormat>1.0</ArcGISFormat>
+    <SyncOnce>TRUE</SyncOnce>
+    <ModDate>20261211</ModDate>
+    <ModTime>152957</ModTime>
+  </Esri>
+  <tool name="Pollination" displayname="作物授粉 (Crop Pollination)" toolboxalias="invest">
+    <parameters>
+      <param name="load_paramset_file" displayname="从参数集/日志自动填充参数 (Load .invs.json / Logfile)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;可选：选择一个 InVEST 参数集 (.invs.json) 或运行日志 (.txt)，工具将自动填充对应参数。&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="workspace_dir" displayname="workspace directory" type="Required" direction="Input" datatype="Folder">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;将写入所有模型输出文件的文件夹。如果这个文件夹不存在，将创建它。如果数据已经存在于文件夹中，它将被覆盖。&lt;/P&gt;&lt;P&gt;The folder where all the model&amp;#x27;s output files will be written. If this folder does not exist, it will be created. If data already exists in the folder, it will be overwritten.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="results_suffix" displayname="文件后缀 (file suffix)" type="Optional" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;后缀，它将附加到所有输出文件名。区分模型运行很有用。&lt;/P&gt;&lt;P&gt;Suffix that will be appended to all output file names. Useful to differentiate between model runs.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="landcover_raster_path" displayname="土地使用/土地覆盖 (land use/land cover)" type="Required" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;LULC代码的地图。该栅格中的所有数值必须在生物物理表中有相应的条目。&lt;/P&gt;&lt;P&gt;Map of LULC codes. All values in this raster must have corresponding entries in the Biophysical Table.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="landcover_biophysical_table_path" displayname="生物物理表 (biophysical table)" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;一个将每个LULC等级与该LULC等级中每个基质和季节的筑巢可用性和花卉丰度数据进行映射的表格。LULC栅格中的所有数值必须在此表中有相应的条目。&lt;/P&gt;&lt;P&gt;A table mapping each LULC class to nesting availability and floral abundance data for each substrate and season in that LULC class. All values in the LULC raster must have corresponding entries in this table.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): lucode (integer), nesting_[SUBSTRATE]_availability_index (ratio), floral_resources_[SEASON]_index (ratio)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="guild_table_path" displayname="公会表 (Guild Table)" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;一个表，将每一个传粉者物种或感兴趣的协会的传粉相关参数。&lt;/P&gt;&lt;P&gt;A table mapping each pollinator species or guild of interest to its pollination-related parameters.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): species (string), nesting_suitability_[SUBSTRATE]_index (ratio), foraging_activity_[SEASON]_index (ratio), alpha (number), relative_abundance (ratio)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="farm_vector_path" displayname="农场地图 (farms map)" type="Optional" direction="Input" datatype="Feature Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;要分析的农场地点的地图，每个农场的授粉数据。&lt;/P&gt;&lt;P&gt;Map of farm sites to be analyzed, with pollination data specific to each farm.&lt;/P&gt;&lt;P&gt;允许几何类型 (Geometry): MULTIPOLYGON, POLYGON&lt;/P&gt;&lt;P&gt;矢量字段规范 (Fields): crop_type (string), half_sat (ratio), season (string), fr_[SEASON] (ratio), n_[SUBSTRATE] (ratio), p_dep (ratio), p_managed (ratio)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+    </parameters>
+    <summary>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/croppollination.html&lt;/P&gt;&lt;/DIV&gt;</summary>
+    <usage>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;模型 ID: pollination | Python 模块: natcap.invest.pollination.pollination&lt;/P&gt;&lt;P&gt;支持直接输入 ArcGIS Pro 地图图层、File Geodatabase (.gdb) 栅格/要素及标准 GeoTIFF/Shapefile/GeoPackage。&lt;/P&gt;&lt;P&gt;主要输出文件 (Outputs):&lt;/P&gt;&lt;P&gt;  • farm_results.shp: 带有附加字段的输入农场多边形矢量文件的副本 (A copy of the input farm polygon vector file with additional fields)&lt;/P&gt;&lt;P&gt;  • farm_pollinators.tif: 每个季节所有物种的传粉媒介总量，裁剪到农场矢量多边形的几何形状。 (Total pollinator abundance across all species per season, clipped to the geometry of the farm vector’s polygons.)&lt;/P&gt;&lt;P&gt;  • pollinator_abundance_[SPECIES]_[SEASON].tif: 季节SEASON中传粉媒介物种的丰富度。 (Abundance of pollinator SPECIES in season SEASON.)&lt;/P&gt;&lt;P&gt;  • pollinator_supply_[SPECIES].tif: 根据表中任意丰富度因子，乘以该像素处该物种的栖息地适宜性，再乘以传粉媒介从该像素飞往的可用花卉资源，得出可能在该像素上的传粉媒介物种指数。 (Index of pollinator SPECIES that could be on a pixel given its arbitrary abundance factor from the table, multiplied by the habitat suitability for that species at that pixel, multiplied by the available floral resources that a pollinator could fly to from that pixel.)&lt;/P&gt;&lt;P&gt;  • total_pollinator_abundance_[SEASON].tif: 每个季节所有物种的授粉者总丰度。 (Total pollinator abundance across all species per season.)&lt;/P&gt;&lt;P&gt;  • total_pollinator_yield.tif: 重叠农场的像素的总传粉媒介产量指数，包括野生和人工管理的传粉媒介。 (Total pollinator yield index for pixels that overlap farms, including wild and managed pollinators.)&lt;/P&gt;&lt;P&gt;  • wild_pollinator_yield.tif: 仅包括野生传粉媒介的重叠农场像素的传粉媒介产量指数。 (Pollinator yield index for pixels that overlap farms, for wild pollinators only.)&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/blank_raster.tif: Blank raster used for rasterizing all the farm parameters/fields later&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/convolve_ps_[SPECIES].tif: Convolved pollinator supply&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/farm_nesting_substrate_index_[SUBSTRATE].tif: Rasterized substrate availability&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/farm_pollinator_[SEASON].tif: On-farm pollinator abundance&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/farm_relative_floral_abundance_index_[SEASON].tif: On-farm relative floral abundance&lt;/P&gt;&lt;/DIV&gt;</usage>
+  </tool>
+  <dataIdInfo>
+    <idCitation>
+      <resTitle>作物授粉 (Crop Pollination)</resTitle>
+    </idCitation>
+    <idAbs>官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/croppollination.html</idAbs>
+  </dataIdInfo>
+</metadata>

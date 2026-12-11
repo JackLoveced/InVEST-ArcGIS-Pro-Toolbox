@@ -1,0 +1,53 @@
+<?xml version='1.0' encoding='utf-8'?>
+<metadata xml:lang="zh">
+  <Esri>
+    <CreaDate>20261211</CreaDate>
+    <CreaTime>15295700</CreaTime>
+    <ArcGISFormat>1.0</ArcGISFormat>
+    <SyncOnce>TRUE</SyncOnce>
+    <ModDate>20261211</ModDate>
+    <ModTime>152957</ModTime>
+  </Esri>
+  <tool name="UrbanFloodRiskMitigation" displayname="缓解城市洪水风险 (Urban Flood Risk Mitigation)" toolboxalias="invest">
+    <parameters>
+      <param name="load_paramset_file" displayname="从参数集/日志自动填充参数 (Load .invs.json / Logfile)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;可选：选择一个 InVEST 参数集 (.invs.json) 或运行日志 (.txt)，工具将自动填充对应参数。&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="workspace_dir" displayname="workspace directory" type="Required" direction="Input" datatype="Folder">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;将写入所有模型输出文件的文件夹。如果这个文件夹不存在，将创建它。如果数据已经存在于文件夹中，它将被覆盖。&lt;/P&gt;&lt;P&gt;The folder where all the model&amp;#x27;s output files will be written. If this folder does not exist, it will be created. If data already exists in the folder, it will be overwritten.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="results_suffix" displayname="文件后缀 (file suffix)" type="Optional" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;后缀，它将附加到所有输出文件名。区分模型运行很有用。&lt;/P&gt;&lt;P&gt;Suffix that will be appended to all output file names. Useful to differentiate between model runs.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="aoi_watersheds_path" displayname="感兴趣的区域 (area of interest)" type="Required" direction="Input" datatype="Feature Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;汇总和总结最终结果的区域地图。&lt;/P&gt;&lt;P&gt;A map of areas over which to aggregate and summarize the final results.&lt;/P&gt;&lt;P&gt;允许几何类型 (Geometry): MULTIPOLYGON, POLYGON&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="rainfall_depth" displayname="降雨深度 (rainfall depth) [mm]" type="Required" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;所关注的设计暴雨的降雨深度。&lt;/P&gt;&lt;P&gt;Depth of rainfall for the design storm of interest.&lt;/P&gt;&lt;P&gt;单位 (Units): mm&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): value &amp;gt; 0&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="lulc_path" displayname="土地使用/土地覆盖 (land use/land cover)" type="Required" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;LULC的地图。该栅格中的所有数值必须在生物物理表中有相应的条目。&lt;/P&gt;&lt;P&gt;Map of LULC. All values in this raster must have corresponding entries in the Biophysical Table.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="curve_number_table_path" displayname="生物物理表 (biophysical table)" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;每个LULC等级的曲线编号数据表。LULC栅格中的所有LULC代码必须在此表中有每个土壤组的对应条目。&lt;/P&gt;&lt;P&gt;Table of curve number data for each LULC class. All LULC codes in the LULC raster must have corresponding entries in this table for each soil group.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): lucode (integer), cn_a (number), cn_b (number), cn_c (number), cn_d (number)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="soils_hydrological_group_raster_path" displayname="土壤水文组 (soil hydrologic group)" type="Required" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;土壤水文组的地图。栅格的值可以是1、2、3或4，分别对应于土壤水文组A、B、C或D。&lt;/P&gt;&lt;P&gt;Map of soil hydrologic groups. Pixels may have values 1, 2, 3, or 4, corresponding to soil hydrologic groups A, B, C, or D, respectively.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="built_infrastructure_vector_path" displayname="建成的基础设施 (built infrastructure)" type="Optional" direction="Input" datatype="Feature Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;建筑物地图。&lt;/P&gt;&lt;P&gt;Map of building footprints.&lt;/P&gt;&lt;P&gt;允许几何类型 (Geometry): MULTIPOLYGON, POLYGON&lt;/P&gt;&lt;P&gt;矢量字段规范 (Fields): type (integer)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="infrastructure_damage_loss_table_path" displayname="危害损失表 (damage loss table)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Table of potential damage loss data for each building type. All values in the Built Infrastructure vector &amp;#x27;type&amp;#x27; field must have corresponding entries in this table. Required if the Built Infrastructure vector is provided.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): built_infrastructure_vector_path&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): type (integer), damage (number)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+    </parameters>
+    <summary>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/urban_flood_mitigation.html&lt;/P&gt;&lt;/DIV&gt;</summary>
+    <usage>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;模型 ID: urban_flood_risk_mitigation | Python 模块: natcap.invest.urban_flood_risk_mitigation.urban_flood_risk_mitigation&lt;/P&gt;&lt;P&gt;支持直接输入 ArcGIS Pro 地图图层、File Geodatabase (.gdb) 栅格/要素及标准 GeoTIFF/Shapefile/GeoPackage。&lt;/P&gt;&lt;P&gt;主要输出文件 (Outputs):&lt;/P&gt;&lt;P&gt;  • Runoff_retention_index.tif: Map of runoff retention index.&lt;/P&gt;&lt;P&gt;  • Runoff_retention_m3.tif: Map of runoff retention volume.&lt;/P&gt;&lt;P&gt;  • Q_mm.tif: Map of runoff.&lt;/P&gt;&lt;P&gt;  • flood_risk_service.shp: Aggregated results for each area of interest.&lt;/P&gt;&lt;P&gt;  • intermediate_files/Q_m3.tif: 径流体积图。 (Map of runoff volume.)&lt;/P&gt;&lt;P&gt;  • intermediate_files/reprojected_aoi.shp: Copy of AOI vector reprojected to the same spatial reference as the LULC.&lt;/P&gt;&lt;P&gt;  • intermediate_files/structures_reprojected.shp: Copy of built infrastructure vector reprojected to the same spatial reference as the LULC.&lt;/P&gt;&lt;P&gt;  • intermediate_files/aligned_lulc.tif: Aligned and clipped copy of the LULC.&lt;/P&gt;&lt;P&gt;  • intermediate_files/aligned_soils_hydrological_group.tif: Aligned and clipped copy of the soils map.&lt;/P&gt;&lt;P&gt;  • intermediate_files/cn_raster.tif: Map of curve number.&lt;/P&gt;&lt;P&gt;  • intermediate_files/s_max.tif: Map of potential retention.&lt;/P&gt;&lt;P&gt;  • taskgraph_cache/taskgraph.db: Cache that stores data between model runs. This directory contains no human-readable data and you may ignore it.&lt;/P&gt;&lt;/DIV&gt;</usage>
+  </tool>
+  <dataIdInfo>
+    <idCitation>
+      <resTitle>缓解城市洪水风险 (Urban Flood Risk Mitigation)</resTitle>
+    </idCitation>
+    <idAbs>官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/urban_flood_mitigation.html</idAbs>
+  </dataIdInfo>
+</metadata>

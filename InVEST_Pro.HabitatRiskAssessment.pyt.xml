@@ -1,0 +1,59 @@
+<?xml version='1.0' encoding='utf-8'?>
+<metadata xml:lang="zh">
+  <Esri>
+    <CreaDate>20261211</CreaDate>
+    <CreaTime>15295700</CreaTime>
+    <ArcGISFormat>1.0</ArcGISFormat>
+    <SyncOnce>TRUE</SyncOnce>
+    <ModDate>20261211</ModDate>
+    <ModTime>152957</ModTime>
+  </Esri>
+  <tool name="HabitatRiskAssessment" displayname="生境风险评估 (Habitat Risk Assessment)" toolboxalias="invest">
+    <parameters>
+      <param name="load_paramset_file" displayname="从参数集/日志自动填充参数 (Load .invs.json / Logfile)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;可选：选择一个 InVEST 参数集 (.invs.json) 或运行日志 (.txt)，工具将自动填充对应参数。&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="workspace_dir" displayname="workspace directory" type="Required" direction="Input" datatype="Folder">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;将写入所有模型输出文件的文件夹。如果这个文件夹不存在，将创建它。如果数据已经存在于文件夹中，它将被覆盖。&lt;/P&gt;&lt;P&gt;The folder where all the model&amp;#x27;s output files will be written. If this folder does not exist, it will be created. If data already exists in the folder, it will be overwritten.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="results_suffix" displayname="文件后缀 (file suffix)" type="Optional" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;后缀，它将附加到所有输出文件名。区分模型运行很有用。&lt;/P&gt;&lt;P&gt;Suffix that will be appended to all output file names. Useful to differentiate between model runs.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="info_table_path" displayname="生境压力源表 (habitat stressor table)" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;描述每个生境和压力源的表格。&lt;/P&gt;&lt;P&gt;A table describing each habitat and stressor.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): name (string), path (raster_or_vector), type (option_string), stressor buffer (meters) (number)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="criteria_table_path" displayname="标准评分表 (criteria scores table)" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;所有生境和压力源的标准评分表。&lt;/P&gt;&lt;P&gt;A table of criteria scores for all habitats and stressors.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="resolution" displayname="分析的决议 (resolution of analysis) [m]" type="Required" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;运行分析的分辨率。模型将输出这个分辨率。&lt;/P&gt;&lt;P&gt;The resolution at which to run the analysis. The model outputs will have this resolution.&lt;/P&gt;&lt;P&gt;单位 (Units): m&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): value &amp;gt; 0&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="max_rating" displayname="最高标准得分 (maximum criteria score)" type="Required" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;打分系统中可能的最高标准得分。&lt;/P&gt;&lt;P&gt;The highest possible criteria score in the scoring system.&lt;/P&gt;&lt;P&gt;单位 (Units): unitless&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): value &amp;gt; 0&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="risk_eq" displayname="风险方程 (risk equation)" type="Required" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;用来计算暴露和后果的风险的方程式。&lt;/P&gt;&lt;P&gt;The equation to use to calculate risk from exposure and consequence.&lt;/P&gt;&lt;P&gt;可选值 (Options):&lt;/P&gt;&lt;P&gt;  • multiplicative (Multiplicative)&lt;/P&gt;&lt;P&gt;  • euclidean (Euclidean)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="decay_eq" displayname="衰变方程 (decay equation)" type="Required" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;缓冲区内压力源效应的模型方程。&lt;/P&gt;&lt;P&gt;The equation to model effects of stressors in buffer areas.&lt;/P&gt;&lt;P&gt;可选值 (Options):&lt;/P&gt;&lt;P&gt;  • none (none): No decay. Stressor has full effect in the buffer area.&lt;/P&gt;&lt;P&gt;  • linear (linear): Stressor effects in the buffer area decay linearly with distance from the stressor.&lt;/P&gt;&lt;P&gt;  • exponential (exponential): Stressor effects in the buffer area decay exponentially with distance from the stressor.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="aoi_vector_path" displayname="感兴趣的区域 (area of interest)" type="Required" direction="Input" datatype="Feature Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;一个GDAL支持的矢量文件，包含代表一个或多个规划区域或次区域的特征。&lt;/P&gt;&lt;P&gt;A GDAL-supported vector file containing features representing one or more planning regions or subregions.&lt;/P&gt;&lt;P&gt;允许几何类型 (Geometry): MULTIPOLYGON, POLYGON&lt;/P&gt;&lt;P&gt;矢量字段规范 (Fields): name (string)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="n_overlapping_stressors" displayname="重叠的压力源的数量 (Number of Overlapping Stressors)" type="Required" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;The number of overlapping stressors to consider as &amp;#x27;maximum&amp;#x27; when reclassifying risk scores into high/medium/low.  Affects the breaks between risk classifications.&lt;/P&gt;&lt;P&gt;单位 (Units): unitless&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): value &amp;gt; 0&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="visualize_outputs" displayname="生成GeoJSONs (Generate GeoJSONs)" type="Optional" direction="Input" datatype="Boolean">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;生成用于网络可视化的GeoJSON输出。&lt;/P&gt;&lt;P&gt;Generate GeoJSON outputs for web visualization.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+    </parameters>
+    <summary>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/habitat_risk_assessment.html&lt;/P&gt;&lt;/DIV&gt;</summary>
+    <usage>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;模型 ID: habitat_risk_assessment | Python 模块: natcap.invest.hra.hra&lt;/P&gt;&lt;P&gt;支持直接输入 ArcGIS Pro 地图图层、File Geodatabase (.gdb) 栅格/要素及标准 GeoTIFF/Shapefile/GeoPackage。&lt;/P&gt;&lt;P&gt;主要输出文件 (Outputs):&lt;/P&gt;&lt;P&gt;  • outputs/TOTAL_RISK_[HABITAT].tif: Habitat-specific cumulative risk from all the stressors&lt;/P&gt;&lt;P&gt;  • outputs/TOTAL_RISK_Ecosystem.tif: Sum of habitat cumulative risk scores divided by the number of habitats occurring in each cell.&lt;/P&gt;&lt;P&gt;  • outputs/RECLASS_RISK_[HABITAT].tif: Reclassified habitat-specific risk from all the stressors in a grid cell into four categories, where 0 = No Risk, 1 = Low Risk, 2 = Medium Risk, and 3 = High Risk.&lt;/P&gt;&lt;P&gt;  • outputs/RECLASS_RISK_Ecosystem.tif: Reclassified ecosystem risk in each cell.&lt;/P&gt;&lt;P&gt;  • outputs/SUMMARY_STATISTICS.csv: Table of summary statistics for each combination of habitat, stressor, and subregion&lt;/P&gt;&lt;P&gt;  • visualization_outputs/RECLASS_RISK_[HABITAT].geojson: Map of habitat-specific risk visualized in gradient color from white to red on a map.&lt;/P&gt;&lt;P&gt;  • visualization_outputs/RECLASS_RISK_Ecosystem.geojson: Map of ecosystem risk visualized in gradient color from white to red on a map.&lt;/P&gt;&lt;P&gt;  • visualization_outputs/STRESSOR_[STRESSOR].geojson: Map of stressor extent visualized in orange color.&lt;/P&gt;&lt;P&gt;  • visualization_outputs/SUMMARY_STATISTICS.csv: This is the same file from one in the Output Folder. It is copied here so users can just upload the visualization outputs folder to the HRA web application, with all the files in one place.&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/aligned_[KEY].tif: A copy of each habitat, stressor, and criteria input, aligned to the same projection and extent&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/simplified_aoi.gpkg: Simplified version of the input AOI vector&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/C_[HABITAT]_[STRESSOR].tif: Consequence score for a particular habitat/stressor combination.&lt;/P&gt;&lt;/DIV&gt;</usage>
+  </tool>
+  <dataIdInfo>
+    <idCitation>
+      <resTitle>生境风险评估 (Habitat Risk Assessment)</resTitle>
+    </idCitation>
+    <idAbs>官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/habitat_risk_assessment.html</idAbs>
+  </dataIdInfo>
+</metadata>

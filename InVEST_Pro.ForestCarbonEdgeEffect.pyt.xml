@@ -1,0 +1,56 @@
+<?xml version='1.0' encoding='utf-8'?>
+<metadata xml:lang="zh">
+  <Esri>
+    <CreaDate>20261211</CreaDate>
+    <CreaTime>15295700</CreaTime>
+    <ArcGISFormat>1.0</ArcGISFormat>
+    <SyncOnce>TRUE</SyncOnce>
+    <ModDate>20261211</ModDate>
+    <ModTime>152957</ModTime>
+  </Esri>
+  <tool name="ForestCarbonEdgeEffect" displayname="森林碳边缘效应 (Forest Carbon Edge Effect)" toolboxalias="invest">
+    <parameters>
+      <param name="load_paramset_file" displayname="从参数集/日志自动填充参数 (Load .invs.json / Logfile)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;可选：选择一个 InVEST 参数集 (.invs.json) 或运行日志 (.txt)，工具将自动填充对应参数。&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="workspace_dir" displayname="workspace directory" type="Required" direction="Input" datatype="Folder">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;将写入所有模型输出文件的文件夹。如果这个文件夹不存在，将创建它。如果数据已经存在于文件夹中，它将被覆盖。&lt;/P&gt;&lt;P&gt;The folder where all the model&amp;#x27;s output files will be written. If this folder does not exist, it will be created. If data already exists in the folder, it will be overwritten.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="results_suffix" displayname="文件后缀 (file suffix)" type="Optional" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;后缀，它将附加到所有输出文件名。区分模型运行很有用。&lt;/P&gt;&lt;P&gt;Suffix that will be appended to all output file names. Useful to differentiate between model runs.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="lulc_raster_path" displayname="土地使用/土地覆盖 (land use/land cover)" type="Required" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Map of land use/land cover codes. Each land use/land cover type must be assigned a unique integer code. All values in this raster must have corresponding entries in the Biophysical Table.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="biophysical_table_path" displayname="生物物理表 (biophysical table)" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;将每个LULC代码从LULC映射到该LULC类的生物物理数据的表。&lt;/P&gt;&lt;P&gt;A table mapping each LULC code from the LULC map to biophysical data for that LULC class.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): lucode (integer), is_tropical_forest (boolean), c_above (number), c_below (number), c_soil (number), c_dead (number)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="pools_to_calculate" displayname="要计算的碳库 (carbon pools to calculate)" type="Required" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;要考虑哪个碳库。&lt;/P&gt;&lt;P&gt;Which carbon pools to consider.&lt;/P&gt;&lt;P&gt;可选值 (Options):&lt;/P&gt;&lt;P&gt;  • all (all): Use all pools (aboveground, belowground, soil, and dead matter) in the carbon pool calculation.&lt;/P&gt;&lt;P&gt;  • above_ground (aboveground only): Only use the aboveground pool in the carbon pool calculation.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="compute_forest_edge_effects" displayname="计算森林边缘效应 (compute forest edge effects)" type="Required" direction="Input" datatype="Boolean">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;考虑森林边缘对地上碳的影响。&lt;/P&gt;&lt;P&gt;Account for forest edge effects on aboveground carbon.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="tropical_forest_edge_carbon_model_vector_path" displayname="全球回归模型 (global regression models)" type="Optional" direction="Input" datatype="Feature Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;储存每个热带次区域的最佳回归模型和该回归方程的相应theta参数的地图。提供默认数据。如果选择 &amp;quot;计算森林边缘效应 &amp;quot;则需要。&lt;/P&gt;&lt;P&gt;Map storing the optimal regression model for each tropical subregion and the corresponding theta parameters for that regression equation. Default data is provided. Required if Compute Forest Edge Effects is selected.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): compute_forest_edge_effects&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): compute_forest_edge_effects&lt;/P&gt;&lt;P&gt;允许几何类型 (Geometry): MULTIPOLYGON, POLYGON&lt;/P&gt;&lt;P&gt;矢量字段规范 (Fields): method (option_string), theta1 (number), theta2 (number), theta3 (number)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="n_nearest_model_points" displayname="平均分数 (number of points to average)" type="Optional" direction="Input" datatype="Long">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Number of closest regression models that are used when calculating the total biomass. Each local model is linearly weighted by distance such that the pixel&amp;#x27;s biomass is a function of each of these points with the closest point having the largest effect. Must be greater than 0. Required if Compute Forest Edge Effects is selected.&lt;/P&gt;&lt;P&gt;单位 (Units): unitless&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): compute_forest_edge_effects&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): compute_forest_edge_effects&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): value &amp;gt; 0&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="biomass_to_carbon_conversion_factor" displayname="林缘生物量与碳的转换系数 (forest edge biomass to carbon conversion factor)" type="Optional" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;森林边缘生物量中元素碳的比例。如果选择 &amp;quot;计算森林边缘效应 &amp;quot;则需要。&lt;/P&gt;&lt;P&gt;Proportion of forest edge biomass that is elemental carbon. Required if Compute Forest Edge Effects is selected.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): compute_forest_edge_effects&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): compute_forest_edge_effects&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="aoi_vector_path" displayname="感兴趣的区域 (area of interest)" type="Optional" direction="Input" datatype="Feature Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;汇总和总结最终结果的区域地图。&lt;/P&gt;&lt;P&gt;A map of areas over which to aggregate and summarize the final results.&lt;/P&gt;&lt;P&gt;允许几何类型 (Geometry): MULTIPOLYGON, POLYGON&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+    </parameters>
+    <summary>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/carbon_edge.html&lt;/P&gt;&lt;/DIV&gt;</summary>
+    <usage>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;模型 ID: forest_carbon_edge_effect | Python 模块: natcap.invest.forest_carbon_edge_effect.forest_carbon_edge_effect&lt;/P&gt;&lt;P&gt;支持直接输入 ArcGIS Pro 地图图层、File Geodatabase (.gdb) 栅格/要素及标准 GeoTIFF/Shapefile/GeoPackage。&lt;/P&gt;&lt;P&gt;主要输出文件 (Outputs):&lt;/P&gt;&lt;P&gt;  • carbon_map.tif: A map of carbon stock per hectare, with the amount in forest derived from the regression based on distance to forest edge, and the amount in non-forest classes according to the biophysical table.&lt;/P&gt;&lt;P&gt;  • aggregated_carbon_stocks.shp: AOI map with aggregated carbon statistics.&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/c_above_carbon_stocks.tif: Carbon stored in the aboveground biomass carbon pool.&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/c_below_carbon_stocks.tif: Carbon stored in the belowground biomass carbon pool.&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/c_dead_carbon_stocks.tif: Carbon stored in the dead matter biomass carbon pool.&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/c_soil_carbon_stocks.tif: Carbon stored in the soil biomass carbon pool.&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/local_carbon_shape.shp: The regression parameters reprojected to match your study area.&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/edge_distance.tif: The distance of each forest pixel to the nearest forest edge&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/tropical_forest_edge_carbon_stocks.tif: A map of carbon in the forest only, according to the regression method.&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/regression_model_params_clipped.shp: The Global Regression Models shapefile clipped to the study area.&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/non_forest_mask.tif: A mask raster where non-forest pixels are marked as 1 and forest pixels as 0.&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/spatial_index.pickle: A pickle file containing the spatial index (kd-tree and model parameters) for forest edge regression.&lt;/P&gt;&lt;/DIV&gt;</usage>
+  </tool>
+  <dataIdInfo>
+    <idCitation>
+      <resTitle>森林碳边缘效应 (Forest Carbon Edge Effect)</resTitle>
+    </idCitation>
+    <idAbs>官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/carbon_edge.html</idAbs>
+  </dataIdInfo>
+</metadata>

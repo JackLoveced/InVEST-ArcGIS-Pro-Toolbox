@@ -1,0 +1,26 @@
+# Isolated Conda/InVEST runtime (recreated via 一键初始化环境.bat)
+_invest_env/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Transfer archives & temporary outputs
+*.zip
+*.tar.gz
+*.tgz
+
+# ArcGIS local project / scratch artifacts
+*.aprx
+*.gdb/
+*.sde
+*.log
+
+# IDE / OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,92 @@
+<?xml version='1.0' encoding='utf-8'?>
+<metadata xml:lang="zh">
+  <Esri>
+    <CreaDate>20261211</CreaDate>
+    <CreaTime>15295700</CreaTime>
+    <ArcGISFormat>1.0</ArcGISFormat>
+    <SyncOnce>TRUE</SyncOnce>
+    <ModDate>20261211</ModDate>
+    <ModTime>152957</ModTime>
+  </Esri>
+  <tool name="WindEnergy" displayname="风能生产 (Wind Energy Production)" toolboxalias="invest">
+    <parameters>
+      <param name="load_paramset_file" displayname="从参数集/日志自动填充参数 (Load .invs.json / Logfile)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;可选：选择一个 InVEST 参数集 (.invs.json) 或运行日志 (.txt)，工具将自动填充对应参数。&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="workspace_dir" displayname="workspace directory" type="Required" direction="Input" datatype="Folder">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;将写入所有模型输出文件的文件夹。如果这个文件夹不存在，将创建它。如果数据已经存在于文件夹中，它将被覆盖。&lt;/P&gt;&lt;P&gt;The folder where all the model&amp;#x27;s output files will be written. If this folder does not exist, it will be created. If data already exists in the folder, it will be overwritten.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="results_suffix" displayname="文件后缀 (file suffix)" type="Optional" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;后缀，它将附加到所有输出文件名。区分模型运行很有用。&lt;/P&gt;&lt;P&gt;Suffix that will be appended to all output file names. Useful to differentiate between model runs.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="wind_data_path" displayname="风数据点 (wind data points)" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;每个风数据点的Weibull参数表。&lt;/P&gt;&lt;P&gt;Table of Weibull parameters for each wind data point.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): long (number), lati (number), lam (number), k (number), ref (number)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="aoi_vector_path" displayname="感兴趣的区域 (area of interest)" type="Required" direction="Input" datatype="Feature Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Map of the area(s) of interest over which to run the model and aggregate valuation results.&lt;/P&gt;&lt;P&gt;允许几何类型 (Geometry): MULTIPOLYGON, POLYGON&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="bathymetry_path" displayname="测深学 (bathymetry) [m]" type="Required" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;海洋深度的地图。数值应该是负的。&lt;/P&gt;&lt;P&gt;Map of ocean depth. Values should be negative.&lt;/P&gt;&lt;P&gt;单位 (Units): m&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="land_polygon_vector_path" displayname="陆地多边形 (land polygon)" type="Required" direction="Input" datatype="Feature Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Map of the coastlines of landmasses in the area of interest.&lt;/P&gt;&lt;P&gt;允许几何类型 (Geometry): MULTIPOLYGON, POLYGON&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="global_wind_parameters_path" displayname="全球风能参数 (global wind energy parameters)" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;风能基础设施参数表。&lt;/P&gt;&lt;P&gt;A table of wind energy infrastructure parameters.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): air_density (number), exponent_power_curve (number), decommission_cost (ratio), operation_maintenance_cost (ratio), miscellaneous_capex_cost (ratio), installation_cost (ratio), infield_cable_length (number), infield_cable_cost (number), mw_coef_ac (number), mw_coef_dc (number), cable_coef_ac (number), cable_coef_dc (number), ac_dc_distance_break (number), time_period (integer), carbon_coefficient (number), air_density_coefficient (number), loss_parameter (ratio)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="turbine_parameters_path" displayname="涡轮机参数 (turbine parameters)" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;涡轮机类型特有的参数表。&lt;/P&gt;&lt;P&gt;A table of parameters specific to the type of turbine.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): hub_height (number), cut_in_wspd (number), rated_wspd (number), cut_out_wspd (number), turbine_rated_pwr (number), turbine_cost (number)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="number_of_turbines" displayname="涡轮机的数量 (number of turbines)" type="Required" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;每个风电场的风力涡轮机数量。&lt;/P&gt;&lt;P&gt;The number of wind turbines per wind farm.&lt;/P&gt;&lt;P&gt;单位 (Units): unitless&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): value &amp;gt; 0&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="min_depth" displayname="最小深度 (minimum depth) [m]" type="Required" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;海上风电场安装的最小深度。&lt;/P&gt;&lt;P&gt;Minimum depth for offshore wind farm installation.&lt;/P&gt;&lt;P&gt;单位 (Units): m&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="max_depth" displayname="最大深度 (maximum depth) [m]" type="Required" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;海上风电场安装的最大深度。&lt;/P&gt;&lt;P&gt;Maximum depth for offshore wind farm installation.&lt;/P&gt;&lt;P&gt;单位 (Units): m&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="min_distance" displayname="最小距离 (minimum distance) [m]" type="Required" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Minimum distance from shore for offshore wind farm installation.&lt;/P&gt;&lt;P&gt;单位 (Units): m&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="max_distance" displayname="最大距离 (maximum distance) [m]" type="Required" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Maximum distance from shore for offshore wind farm installation.&lt;/P&gt;&lt;P&gt;单位 (Units): m&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="valuation_container" displayname="运行估值模型 (run valuation)" type="Optional" direction="Input" datatype="Boolean">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;运行估值模型。&lt;/P&gt;&lt;P&gt;Run the valuation component of the model.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="foundation_cost" displayname="基础费用 (foundation cost) [currency units]" type="Optional" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;一个涡轮机的基础费用。&lt;/P&gt;&lt;P&gt;The cost of the foundation for one turbine.&lt;/P&gt;&lt;P&gt;单位 (Units): currency units&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): valuation_container&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): valuation_container&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="discount_rate" displayname="折现率 (discount rate)" type="Optional" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;适用于估价的年度贴现率。&lt;/P&gt;&lt;P&gt;Annual discount rate to apply to valuation.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): valuation_container&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): valuation_container&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="grid_points_path" displayname="电网连接点表 (grid connection points)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;电缆将连接的电网和陆地连接点的表格。如果选择了运行评估，并且没有提供海岸到网格的平均距离，则需要。&lt;/P&gt;&lt;P&gt;Table of grid and land connection points to which cables will connect. Required if Run Valuation is selected and Average Shore-to-Grid Distance is not provided.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): valuation_container and not avg_grid_distance&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): valuation_container&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): id (integer), type (option_string), lati (number), long (number)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="avg_grid_distance" displayname="岸边到电网的平均距离 (average shore-to-grid distance) [km]" type="Optional" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;从沿海电缆登陆点到陆上电网的平均距离。如果选择运行评估，且未提供电网连接点表，则需要。&lt;/P&gt;&lt;P&gt;Average distance to the onshore grid from coastal cable landing points. Required if Run Valuation is selected and the Grid Connection Points table is not provided.&lt;/P&gt;&lt;P&gt;单位 (Units): km&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): valuation_container and not grid_points_path&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): valuation_container&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): value &amp;gt; 0&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="price_table" displayname="使用价格表 (use price table)" type="Optional" direction="Input" datatype="Boolean">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;使用风能价格表，而不是从最初的能源价格和价格变化率输入来计算年度价格。&lt;/P&gt;&lt;P&gt;Use a Wind Energy Price Table instead of calculating annual prices from the initial Energy Price and Rate of Price Change inputs.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): valuation_container&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): valuation_container&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="wind_schedule" displayname="风能价格表 (wind energy price table)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Table of yearly prices for wind energy. There must be a row for each year in the lifespan given in the &amp;#x27;time_period&amp;#x27; column in the Global Wind Energy Parameters table. Required if Run Valuation and Use Price Table are selected.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): valuation_container and price_table&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): price_table&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): year (number), price (number)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="wind_price" displayname="能源价格 (price of energy) [currency units/kWh]" type="Optional" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;风力发电场寿命中第一年的风能初始价格。如果选择了运行评估和不选择使用价格表，则需要。&lt;/P&gt;&lt;P&gt;The initial price of wind energy, at the first year in the wind energy farm lifespan. Required if Run Valuation is selected and Use Price Table is not selected.&lt;/P&gt;&lt;P&gt;单位 (Units): currency units/kWh&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): valuation_container and (not price_table)&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): valuation_container and not price_table&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="rate_change" displayname="价格变化率 (rate of price change)" type="Optional" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;风能价格的年变化率。如果选择了运行估价和不选择使用价格表，则需要。&lt;/P&gt;&lt;P&gt;The annual rate of change in the price of wind energy. Required if Run Valuation is selected and Use Price Table is not selected.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): valuation_container and not price_table&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): valuation_container and not price_table&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+    </parameters>
+    <summary>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/wind_energy.html&lt;/P&gt;&lt;/DIV&gt;</summary>
+    <usage>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;模型 ID: wind_energy | Python 模块: natcap.invest.wind_energy.wind_energy&lt;/P&gt;&lt;P&gt;支持直接输入 ArcGIS Pro 地图图层、File Geodatabase (.gdb) 栅格/要素及标准 GeoTIFF/Shapefile/GeoPackage。&lt;/P&gt;&lt;P&gt;主要输出文件 (Outputs):&lt;/P&gt;&lt;P&gt;  • output/wind_energy_points.shp: 每个点的总结数据地图。 (Map of summarized data at each point.)&lt;/P&gt;&lt;P&gt;  • intermediate/bathymetry_resampled.tif: Clipped and reprojected bathymetry map&lt;/P&gt;&lt;P&gt;  • intermediate/bathymetry_projected.tif: Clipped and reprojected bathymetry map&lt;/P&gt;&lt;P&gt;  • intermediate/depth_mask.tif: Bathymetry map masked to show only the pixels that fall within the allowed depth range&lt;/P&gt;&lt;P&gt;  • intermediate/projected_clipped_land_poly.shp: Clipped and reprojected land polygon vector&lt;/P&gt;&lt;P&gt;  • intermediate/distance_trans.tif: Distance to shore from each pixel&lt;/P&gt;&lt;P&gt;  • intermediate/distance_mask.tif: Distance to shore, masked to show only the pixels that fall within the allowed distance range&lt;/P&gt;&lt;P&gt;  • intermediate/val_distance_trans.tif: Distance to shore, masked to show only the pixels that fall within the allowed distance range&lt;/P&gt;&lt;P&gt;  • intermediate/harvested_unmasked.tif: Rasterized harvested values from the wind data point vector, not masked by depth or distance constraints&lt;/P&gt;&lt;P&gt;  • intermediate/harvested_energy_MWhr_per_yr.tif: Rasterized harvested values from the wind data point vector, masked by depth and distance constraints&lt;/P&gt;&lt;P&gt;  • intermediate/carbon_emissions_tons.tif: 每个像素点为中心的农场抵消碳排放的地图 (Map of offset carbon emissions for a farm centered on each pixel)&lt;/P&gt;&lt;P&gt;  • intermediate/levelized_cost_price_per_kWh.tif: 以每个像素点为中心的农场使其现值为零所需的能源价格地图。 (Map of the energy price that would be required to set the present value of a farm centered on each pixel equal to zero.)&lt;/P&gt;&lt;/DIV&gt;</usage>
+  </tool>
+  <dataIdInfo>
+    <idCitation>
+      <resTitle>风能生产 (Wind Energy Production)</resTitle>
+    </idCitation>
+    <idAbs>官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/wind_energy.html</idAbs>
+  </dataIdInfo>
+</metadata>

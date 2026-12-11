@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='utf-8'?>
+<metadata xml:lang="zh">
+  <Esri>
+    <CreaDate>20261211</CreaDate>
+    <CreaTime>15295700</CreaTime>
+    <ArcGISFormat>1.0</ArcGISFormat>
+    <SyncOnce>TRUE</SyncOnce>
+    <ModDate>20261211</ModDate>
+    <ModTime>152957</ModTime>
+  </Esri>
+  <tool name="WaveEnergy" displayname="波浪能生产 (Wave Energy Production)" toolboxalias="invest">
+    <parameters>
+      <param name="load_paramset_file" displayname="从参数集/日志自动填充参数 (Load .invs.json / Logfile)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;可选：选择一个 InVEST 参数集 (.invs.json) 或运行日志 (.txt)，工具将自动填充对应参数。&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="workspace_dir" displayname="workspace directory" type="Required" direction="Input" datatype="Folder">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;将写入所有模型输出文件的文件夹。如果这个文件夹不存在，将创建它。如果数据已经存在于文件夹中，它将被覆盖。&lt;/P&gt;&lt;P&gt;The folder where all the model&amp;#x27;s output files will be written. If this folder does not exist, it will be created. If data already exists in the folder, it will be overwritten.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="results_suffix" displayname="文件后缀 (file suffix)" type="Optional" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;后缀，它将附加到所有输出文件名。区分模型运行很有用。&lt;/P&gt;&lt;P&gt;Suffix that will be appended to all output file names. Useful to differentiate between model runs.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="wave_base_data_table" displayname="波段基础数据 (wave base data)" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Table pointing to pre-packaged wave energy data. This is provided with the sample data.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): analysis_area (string), point_vector (vector), extract_vector (vector), binary_wwiii_data (file)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="analysis_area" displayname="研究区 (analysis area)" type="Required" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;运行模型的研究区域。&lt;/P&gt;&lt;P&gt;The analysis area over which to run the model.&lt;/P&gt;&lt;P&gt;可选值 (Options):&lt;/P&gt;&lt;P&gt;  • westcoast (West Coast of North America and Hawaii)&lt;/P&gt;&lt;P&gt;  • eastcoast (East Coast of North America and Puerto Rico)&lt;/P&gt;&lt;P&gt;  • northsea4 (North Sea 4 meter resolution)&lt;/P&gt;&lt;P&gt;  • northsea10 (North Sea 10 meter resolution)&lt;/P&gt;&lt;P&gt;  • australia (Australia)&lt;/P&gt;&lt;P&gt;  • global (Global)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="aoi_path" displayname="感兴趣的区域 (area of interest)" type="Optional" direction="Input" datatype="Feature Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;汇总和总结最终结果的区域地图。&lt;/P&gt;&lt;P&gt;A map of areas over which to aggregate and summarize the final results.&lt;/P&gt;&lt;P&gt;允许几何类型 (Geometry): MULTIPOLYGON, POLYGON&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="dem_path" displayname="测深学 (bathymetry) [m]" type="Required" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;海洋深度的地图。数值应该是负的。&lt;/P&gt;&lt;P&gt;Map of ocean depth. Values should be negative.&lt;/P&gt;&lt;P&gt;单位 (Units): m&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="machine_perf_path" displayname="机器性能表 (machine performance table)" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;波浪机在不同海况条件下的性能，或捕捉波浪能量的能力的矩阵。第一列包含波高值（米，从上到下增加），第一行包含波周期值（秒，从左到右增加）。矩阵内的数值是在该海况下的机器性能，单位是千瓦，由波高（行）和波期（列）描述。该模型将基本波浪数据集的海况数据线性内插到该矩阵上，以确定性能。&lt;/P&gt;&lt;P&gt;A matrix of the wave machine performance, or ability to capture wave energy, in different sea state conditions. The first column contains wave height values (in meters, increasing from top to bottom), and the first row contains wave period values (in seconds, increasing from left to right). Values within the matrix are the machine performance in kilowatts at that sea state condition, described by the wave height (row) and wave period (column). The model linearly interpolates sea state data from the base wave dataset onto this matrix to determine performance.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="machine_param_path" displayname="机器参数表 (machine parameter table)" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;使用中的波浪能机的参数表。&lt;/P&gt;&lt;P&gt;Table of parameters for the wave energy machine in use.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): name (string), value (number)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="valuation_container" displayname="运行估值模型 (run valuation)" type="Optional" direction="Input" datatype="Boolean">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;运行估值模型。&lt;/P&gt;&lt;P&gt;Run the valuation model.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="land_gridPts_path" displayname="电网连接点表 (grid connection points table)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;每个连接点的数据表格。如果选择运行估值，则需要。&lt;/P&gt;&lt;P&gt;A table of data for each connection point. Required if Run Valuation is selected.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): valuation_container&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): valuation_container&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): id (integer), type (option_string), lat (number), long (number), location (string)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="machine_econ_path" displayname="机器经济表 (machine economic table)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;波浪能机器的经济参数表。如果选择运行评估，则需要。&lt;/P&gt;&lt;P&gt;Table of economic parameters for the wave energy machine. Required if Run Valuation is selected.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): valuation_container&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): valuation_container&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): name (string), value (number)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="number_of_machines" displayname="机器数量 (number of machines)" type="Optional" direction="Input" datatype="Long">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;要建模的波浪机数量。如果选择运行估价，则需要。&lt;/P&gt;&lt;P&gt;Number of wave machines to model. Required if Run Valuation is selected.&lt;/P&gt;&lt;P&gt;单位 (Units): unitless&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): valuation_container&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): valuation_container&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): value &amp;gt; 0&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+    </parameters>
+    <summary>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/wave_energy.html&lt;/P&gt;&lt;/DIV&gt;</summary>
+    <usage>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;模型 ID: wave_energy | Python 模块: natcap.invest.wave_energy.wave_energy&lt;/P&gt;&lt;P&gt;支持直接输入 ArcGIS Pro 地图图层、File Geodatabase (.gdb) 栅格/要素及标准 GeoTIFF/Shapefile/GeoPackage。&lt;/P&gt;&lt;P&gt;主要输出文件 (Outputs):&lt;/P&gt;&lt;P&gt;  • output/capwe_mwh.tif: 每个WEC设备捕获的波能图。 (Map of captured wave energy per WEC device.)&lt;/P&gt;&lt;P&gt;  • output/capwe_rc.tif: 按分位数重新分类的每个WEC设备捕获的波能量图(1 = &amp;lt; 25%, 2 = 25-50%, 3 = 50-75%, 4 = 75-90%, 5 = &amp;gt; 90%)。 (Map of captured wave energy per WEC device reclassified by quantiles (1 = &amp;lt; 25%, 2 = 25-50%, 3 = 50-75%, 4 = 75-90%, 5 = &amp;gt; 90%).)&lt;/P&gt;&lt;P&gt;  • output/capwe_rc.csv: 每个捕获的波能量分位数组的值范围以及每个组的像素数的表。 (Table of value ranges for each captured wave energy quantile group as well as the number of pixels for each group.)&lt;/P&gt;&lt;P&gt;  • output/GridPts_prj.shp: 所提供网格点的矢量地图 (Vector map of the provided grid points)&lt;/P&gt;&lt;P&gt;  • output/LandPts_prj.shp: 所提供的陆地点的矢量地图 (Vector map of the provided land points)&lt;/P&gt;&lt;P&gt;  • output/npv_rc.tif: 波浪能发电设施25年寿命期间净现值的正值图，按分位数重新分类 (1 = &amp;lt; 25%, 2 = 25-50%, 3 = 50-75%, 4 = 75-90%, 5 = &amp;gt; 90%)。 (Map of positive values of net present value over the 25-year lifespan of a wave energy facility, reclassified by quantiles (1 = &amp;lt; 25%, 2 = 25-50%, 3 = 50-75%, 4 = 75-90%, 5 = &amp;gt; 90%).)&lt;/P&gt;&lt;P&gt;  • output/npv_rc.csv: 每个净现值分位数组的值范围表以及每个组的像素数。 (Table of value ranges for each net present value quantile group as well as the number of pixels for each group.)&lt;/P&gt;&lt;P&gt;  • output/npv_usd.tif: 波浪能设施 25 年寿命期的净现值图。 (Map of net present value over the 25-year lifespan of a wave energy facility.)&lt;/P&gt;&lt;P&gt;  • output/wp_kw.tif: 潜在波浪能地图。 (Map of potential wave power.)&lt;/P&gt;&lt;P&gt;  • output/wp_rc.tif: 潜在波浪功率分布图（1 = &amp;lt;25%，2 = 25-50%，3 = 50-75%，4 = 75-90%，5 = &amp;gt;90%）。 (Map of potential wave power classified into quantiles (1 = &amp;lt; 25%, 2 = 25-50%, 3 = 50-75%, 4 = 75-90%, 5 = &amp;gt; 90%).)&lt;/P&gt;&lt;P&gt;  • output/wp_rc.csv: 每组波功率量级的数值范围以及每组的像素数量表。 (Table of value ranges for each wave power quantile group as well as the number of pixels for each group.)&lt;/P&gt;&lt;P&gt;  • intermediate/aoi_clipped_to_extract_path.shp: AOI clipped to the analysis area&lt;/P&gt;&lt;/DIV&gt;</usage>
+  </tool>
+  <dataIdInfo>
+    <idCitation>
+      <resTitle>波浪能生产 (Wave Energy Production)</resTitle>
+    </idCitation>
+    <idAbs>官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/wave_energy.html</idAbs>
+  </dataIdInfo>
+</metadata>

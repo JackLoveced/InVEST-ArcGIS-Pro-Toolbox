@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='utf-8'?>
+<metadata xml:lang="zh">
+  <Esri>
+    <CreaDate>20261211</CreaDate>
+    <CreaTime>15300300</CreaTime>
+    <ArcGISFormat>1.0</ArcGISFormat>
+    <SyncOnce>TRUE</SyncOnce>
+    <ModDate>20261211</ModDate>
+    <ModTime>153003</ModTime>
+  </Esri>
+  <tool name="BatchRunTool" displayname="批量运行参数集 (Batch Run Datastacks)" toolboxalias="invest">
+    <parameters>
+      <param name="paramset_files" displayname="参数集文件列表 (.invs.json, 可选)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;参数集文件列表 (.invs.json, 可选)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="paramset_folder" displayname="包含参数集的文件夹 (Folder of .invs.json, 可选)" type="Optional" direction="Input" datatype="Folder">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;包含参数集的文件夹 (Folder of .invs.json, 可选)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="stop_on_error" displayname="遇错即停 (Stop on First Error)" type="Optional" direction="Input" datatype="Boolean">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;遇错即停 (Stop on First Error)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="generate_report" displayname="生成 HTML 结果报告 (Generate HTML Reports)" type="Optional" direction="Input" datatype="Boolean">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;生成 HTML 结果报告 (Generate HTML Reports)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+    </parameters>
+    <summary>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;按顺序批量执行多个 .invs.json 文件或文件夹内的全部参数集。&lt;/P&gt;&lt;/DIV&gt;</summary>
+  </tool>
+  <dataIdInfo>
+    <idCitation>
+      <resTitle>批量运行参数集 (Batch Run Datastacks)</resTitle>
+    </idCitation>
+  </dataIdInfo>
+</metadata>

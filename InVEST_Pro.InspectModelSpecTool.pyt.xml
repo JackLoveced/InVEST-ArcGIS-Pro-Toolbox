@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8'?>
+<metadata xml:lang="zh">
+  <Esri>
+    <CreaDate>20261211</CreaDate>
+    <CreaTime>15300300</CreaTime>
+    <ArcGISFormat>1.0</ArcGISFormat>
+    <SyncOnce>TRUE</SyncOnce>
+    <ModDate>20261211</ModDate>
+    <ModTime>153003</ModTime>
+  </Esri>
+  <tool name="InspectModelSpecTool" displayname="查看模型参数规范与生成CSV模板 (Inspect Model &amp; CSV Templates)" toolboxalias="invest">
+    <parameters>
+      <param name="model_id" displayname="选择 InVEST 模型 (Model ID)" type="Required" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;选择 InVEST 模型 (Model ID)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="template_output_dir" displayname="CSV 模板输出目录 (Output Folder for CSV Templates, 可选)" type="Optional" direction="Input" datatype="Folder">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;CSV 模板输出目录 (Output Folder for CSV Templates, 可选)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+    </parameters>
+    <summary>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;输出指定 InVEST 模型的完整输入参数、必选/条件规则、输出文件清单，并可一键生成所有 CSVInput 所需的带表头空白 CSV 模板。&lt;/P&gt;&lt;/DIV&gt;</summary>
+  </tool>
+  <dataIdInfo>
+    <idCitation>
+      <resTitle>查看模型参数规范与生成CSV模板 (Inspect Model &amp; CSV Templates)</resTitle>
+    </idCitation>
+  </dataIdInfo>
+</metadata>

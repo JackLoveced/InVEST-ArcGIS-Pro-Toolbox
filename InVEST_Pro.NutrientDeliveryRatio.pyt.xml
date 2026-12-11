@@ -1,0 +1,93 @@
+<?xml version='1.0' encoding='utf-8'?>
+<metadata xml:lang="zh">
+  <Esri>
+    <CreaDate>20261211</CreaDate>
+    <CreaTime>15295700</CreaTime>
+    <ArcGISFormat>1.0</ArcGISFormat>
+    <SyncOnce>TRUE</SyncOnce>
+    <ModDate>20261211</ModDate>
+    <ModTime>152957</ModTime>
+  </Esri>
+  <tool name="NutrientDeliveryRatio" displayname="养分输送比 (Nutrient Delivery Ratio)" toolboxalias="invest">
+    <parameters>
+      <param name="load_paramset_file" displayname="从参数集/日志自动填充参数 (Load .invs.json / Logfile)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;可选：选择一个 InVEST 参数集 (.invs.json) 或运行日志 (.txt)，工具将自动填充对应参数。&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="workspace_dir" displayname="workspace directory" type="Required" direction="Input" datatype="Folder">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;将写入所有模型输出文件的文件夹。如果这个文件夹不存在，将创建它。如果数据已经存在于文件夹中，它将被覆盖。&lt;/P&gt;&lt;P&gt;The folder where all the model&amp;#x27;s output files will be written. If this folder does not exist, it will be created. If data already exists in the folder, it will be overwritten.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="results_suffix" displayname="文件后缀 (file suffix)" type="Optional" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;后缀，它将附加到所有输出文件名。区分模型运行很有用。&lt;/P&gt;&lt;P&gt;Suffix that will be appended to all output file names. Useful to differentiate between model runs.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="dem_path" displayname="数字高程模型 (digital elevation model) [m]" type="Required" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;海平面以上的高程地图。&lt;/P&gt;&lt;P&gt;Map of elevation above sea level.&lt;/P&gt;&lt;P&gt;单位 (Units): m&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="lulc_path" displayname="土地使用/土地覆盖 (land use/land cover)" type="Required" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Map of land use/land cover codes. Each land use/land cover type must be assigned a unique integer code. All values in this raster must have corresponding entries in the Biophysical table.&lt;/P&gt;&lt;P&gt;单位 (Units): unitless&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="runoff_proxy_path" displayname="营养物质径流代理 (nutrient runoff proxy)" type="Required" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;径流潜力图，即向下坡输送营养物质的能力。这可以是一个快速流指数或年降水量。任何单位都是允许的，因为这些值将以其平均值为标准。&lt;/P&gt;&lt;P&gt;Map of runoff potential, the capacity to transport nutrients downslope. This can be a quickflow index or annual precipitation. Any units are allowed since the values will be normalized by their average.&lt;/P&gt;&lt;P&gt;单位 (Units): unitless&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="watersheds_path" displayname="流域 (watersheds)" type="Required" direction="Input" datatype="Feature Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;汇总模型结果的流域边界图。&lt;/P&gt;&lt;P&gt;Map of the boundaries of the watershed(s) over which to aggregate the model results.&lt;/P&gt;&lt;P&gt;允许几何类型 (Geometry): MULTIPOLYGON, POLYGON&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="biophysical_table_path" displayname="生物物理表 (biophysical table)" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;A table mapping each LULC class to its biophysical properties related to nutrient load and retention. Nitrogen data must be provided if Calculate Nitrogen is selected. Phosphorus data must be provided if Calculate Phosphorus is selected. All LULC codes in the LULC raster must have corresponding entries in this table.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): lucode (integer), load_type_p (option_string), load_type_n (option_string), load_n (number), load_p (number), eff_n (ratio), eff_p (ratio), crit_len_n (number), crit_len_p (number), proportion_subsurface_n (ratio)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="calc_p" displayname="计算磷 (calculate phosphorus)" type="Required" direction="Input" datatype="Boolean">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;计算磷的保留和输出。&lt;/P&gt;&lt;P&gt;Calculate phosphorus retention and export.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="calc_n" displayname="计算氮 (calculate nitrogen)" type="Required" direction="Input" datatype="Boolean">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;计算氮的保留和输出。&lt;/P&gt;&lt;P&gt;Calculate nitrogen retention and export.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="subsurface_critical_length_n" displayname="地下临界长度(氮气) (subsurface critical length (nitrogen)) [m]" type="Optional" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;假设土壤以最大容量保留氮的距离（地表下和下坡）。如果选择 &amp;quot;计算氮&amp;quot;，则需要。&lt;/P&gt;&lt;P&gt;The distance traveled (subsurface and downslope) after which it is assumed that soil retains nitrogen at its maximum capacity. Required if Calculate Nitrogen is selected.&lt;/P&gt;&lt;P&gt;单位 (Units): m&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): calc_n&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): calc_n&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="subsurface_eff_n" displayname="地下最大保留效率（氮）。 (subsurface maximum retention efficiency (nitrogen))" type="Optional" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;通过地下流动可达到的最大氮保留效率。这表征了由于土壤中的生物化学降解而产生的滞留。如果选择计算氮，则需要。&lt;/P&gt;&lt;P&gt;The maximum nitrogen retention efficiency that can be reached through subsurface flow. This characterizes the retention due to biochemical degradation in soils. Required if Calculate Nitrogen is selected.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): calc_n&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): calc_n&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="flow_dir_algorithm" displayname="flow direction algorithm" type="Required" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Flow direction algorithm to use.&lt;/P&gt;&lt;P&gt;可选值 (Options):&lt;/P&gt;&lt;P&gt;  • D8 (D8)&lt;/P&gt;&lt;P&gt;  • MFD (MFD)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="threshold_flow_accumulation" displayname="阈值流量累积 (threshold flow accumulation)" type="Required" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;在被归类为流之前，必须流入一个栅格的上坡栅格的数量。&lt;/P&gt;&lt;P&gt;The number of upslope pixels that must flow into a pixel before it is classified as a stream.&lt;/P&gt;&lt;P&gt;单位 (Units): number of pixels&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): value &amp;gt;= 0&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="k_param" displayname="Borselli k参数 (Borselli k parameter)" type="Required" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;校准参数，决定了水文连通性（土地斑块与河流的连接程度）和营养物质输送率（实际到达河流的营养物质百分比）之间关系的形状。&lt;/P&gt;&lt;P&gt;Calibration parameter that determines the shape of the relationship between hydrologic connectivity (the degree of connection from patches of land to the stream) and the nutrient delivery ratio (percentage of nutrient that actually reaches the stream).&lt;/P&gt;&lt;P&gt;单位 (Units): unitless&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="runoff_proxy_av" displayname="average runoff proxy" type="Optional" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;This parameter allows the user to specify a predefined average value for the runoff proxy. This value is used to normalize the Runoff Proxy raster when calculating the Runoff Proxy Index (RPI). If a user does not specify the runoff proxy average, this value will be automatically calculated from the Runoff Proxy raster. The units will be the same as those in the Runoff Proxy raster.&lt;/P&gt;&lt;P&gt;单位 (Units): unitless&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): value &amp;gt; 0&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+    </parameters>
+    <summary>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;
+    The InVEST Nutrient Delivery Ratio model maps nutrient sources from 
+    watersheds and their transport to the stream. This spatial information 
+    can be used to assess the service of nutrient retention by natural 
+    vegetation. The model represents the long-term, steady-state flow of 
+    nutrients through empirical relationships. Sources of nutrients across 
+    the landscape, also called nutrient loads, are determined based on a 
+    land use/land cover (LULC) map and associated loading rates. Nutrient 
+    loads are divided into sediment-bound and dissolved parts, which will be 
+    transported through surface and subsurface flow, respectively, stopping 
+    when they reach a stream.
+    &lt;/P&gt;&lt;P&gt;官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/ndr.html&lt;/P&gt;&lt;/DIV&gt;</summary>
+    <usage>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;模型 ID: ndr | Python 模块: natcap.invest.ndr.ndr&lt;/P&gt;&lt;P&gt;支持直接输入 ArcGIS Pro 地图图层、File Geodatabase (.gdb) 栅格/要素及标准 GeoTIFF/Shapefile/GeoPackage。&lt;/P&gt;&lt;P&gt;主要输出文件 (Outputs):&lt;/P&gt;&lt;P&gt;  • watershed_results_ndr.gpkg: Vector with aggregated nutrient model results per watershed.&lt;/P&gt;&lt;P&gt;  • p_surface_export.tif: A pixel level map showing how much phosphorus from each pixel eventually reaches the stream by surface flow.&lt;/P&gt;&lt;P&gt;  • n_surface_export.tif: A pixel level map showing how much nitrogen from each pixel eventually reaches the stream by surface flow.&lt;/P&gt;&lt;P&gt;  • n_subsurface_export.tif: A pixel level map showing how much nitrogen from each pixel eventually reaches the stream by subsurface flow.&lt;/P&gt;&lt;P&gt;  • n_total_export.tif: A pixel level map showing how much nitrogen from each pixel eventually reaches the stream by either flow.&lt;/P&gt;&lt;P&gt;  • stream.tif: Stream network, created using flow direction and flow accumulation derived from the DEM and Threshold Flow Accumulation. Values of 1 represent streams, values of 0 are non-stream pixels.&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/watersheds_mask.tif: Watersheds mask raster&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/crit_len_n.tif: Nitrogen retention length, found in the biophysical table&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/crit_len_p.tif: Phosphorus retention length, found in the biophysical table&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/d_dn.tif: Downslope factor of the index of connectivity&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/d_up.tif: Upslope factor of the index of connectivity&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/dist_to_channel.tif: Average downslope distance from a pixel to the stream&lt;/P&gt;&lt;/DIV&gt;</usage>
+  </tool>
+  <dataIdInfo>
+    <idCitation>
+      <resTitle>养分输送比 (Nutrient Delivery Ratio)</resTitle>
+    </idCitation>
+    <idAbs>
+    The InVEST Nutrient Delivery Ratio model maps nutrient sources from 
+    watersheds and their transport to the stream. This spatial information 
+    can be used to assess the service of nutrient retention by natural 
+    vegetation. The model represents the long-term, steady-state flow of 
+    nutrients through empirical relationships. Sources of nutrients across 
+    the landscape, also called nutrient loads, are determined based on a 
+    land use/land cover (LULC) map and associated loading rates. Nutrient 
+    loads are divided into sediment-bound and dissolved parts, which will be 
+    transported through surface and subsurface flow, respectively, stopping 
+    when they reach a stream.
+    </idAbs>
+  </dataIdInfo>
+</metadata>

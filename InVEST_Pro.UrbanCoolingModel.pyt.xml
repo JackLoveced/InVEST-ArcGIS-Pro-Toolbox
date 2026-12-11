@@ -1,0 +1,97 @@
+<?xml version='1.0' encoding='utf-8'?>
+<metadata xml:lang="zh">
+  <Esri>
+    <CreaDate>20261211</CreaDate>
+    <CreaTime>15295700</CreaTime>
+    <ArcGISFormat>1.0</ArcGISFormat>
+    <SyncOnce>TRUE</SyncOnce>
+    <ModDate>20261211</ModDate>
+    <ModTime>152957</ModTime>
+  </Esri>
+  <tool name="UrbanCoolingModel" displayname="城市降温 (Urban Cooling)" toolboxalias="invest">
+    <parameters>
+      <param name="load_paramset_file" displayname="从参数集/日志自动填充参数 (Load .invs.json / Logfile)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;可选：选择一个 InVEST 参数集 (.invs.json) 或运行日志 (.txt)，工具将自动填充对应参数。&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="workspace_dir" displayname="workspace directory" type="Required" direction="Input" datatype="Folder">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;将写入所有模型输出文件的文件夹。如果这个文件夹不存在，将创建它。如果数据已经存在于文件夹中，它将被覆盖。&lt;/P&gt;&lt;P&gt;The folder where all the model&amp;#x27;s output files will be written. If this folder does not exist, it will be created. If data already exists in the folder, it will be overwritten.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="results_suffix" displayname="文件后缀 (file suffix)" type="Optional" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;后缀，它将附加到所有输出文件名。区分模型运行很有用。&lt;/P&gt;&lt;P&gt;Suffix that will be appended to all output file names. Useful to differentiate between model runs.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="lulc_raster_path" displayname="土地使用/土地覆盖 (land use/land cover)" type="Required" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;所关注区域的LULC地图。该栅格中的所有数值必须在生物物理表中有相应的条目。&lt;/P&gt;&lt;P&gt;Map of LULC for the area of interest. All values in this raster must have corresponding entries in the Biophysical Table.&lt;/P&gt;&lt;P&gt;单位 (Units): unitless&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="ref_eto_raster_path" displayname="reference evapotranspiration [mm]" type="Required" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Map of reference evapotranspiration values.&lt;/P&gt;&lt;P&gt;单位 (Units): mm&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="aoi_vector_path" displayname="感兴趣的区域 (area of interest)" type="Required" direction="Input" datatype="Feature Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;汇总和总结最终结果的区域地图。&lt;/P&gt;&lt;P&gt;A map of areas over which to aggregate and summarize the final results.&lt;/P&gt;&lt;P&gt;允许几何类型 (Geometry): MULTIPOLYGON, POLYGON&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="biophysical_table_path" displayname="生物物理表 (biophysical table)" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;将每个LULC代码映射到该LULC等级的生物物理数据的表格。LULC栅格中的所有数值必须在此表中有相应的条目。&lt;/P&gt;&lt;P&gt;A table mapping each LULC code to biophysical data for that LULC class. All values in the LULC raster must have corresponding entries in this table.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): lucode (integer), kc (number), green_area (boolean), shade (ratio), albedo (ratio), building_intensity (ratio)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="t_ref" displayname="参考空气温度 (reference air temperature) [°C]" type="Required" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;在没有观察到城市热岛效应的农村参考地区的空气温度。&lt;/P&gt;&lt;P&gt;Air temperature in a rural reference area where the urban heat island effect is not observed.&lt;/P&gt;&lt;P&gt;单位 (Units): °C&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="uhi_max" displayname="城市热岛效应 (UHI effect) [°C]" type="Required" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;The magnitude of the urban heat island effect, i.e., the difference between the rural reference temperature and the maximum temperature observed in the city. This model is designed for cases where UHI is positive, meaning the urban air temperature is greater than the rural reference temperature.&lt;/P&gt;&lt;P&gt;单位 (Units): °C&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): value &amp;gt;= 0&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="t_air_average_radius" displayname="空气混合距离 (air blending distance) [m]" type="Required" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;平均空气温度的半径，以考虑到空气混合。&lt;/P&gt;&lt;P&gt;Radius over which to average air temperatures to account for air mixing.&lt;/P&gt;&lt;P&gt;单位 (Units): m&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): value &amp;gt;= 0&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="green_area_cooling_distance" displayname="最大冷却距离 (maximum cooling distance) [m]" type="Required" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;大于2公顷的绿地具有冷却效果的距离。&lt;/P&gt;&lt;P&gt;Distance over which green areas larger than 2 hectares have a cooling effect.&lt;/P&gt;&lt;P&gt;单位 (Units): m&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): value &amp;gt;= 0&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="cc_method" displayname="制冷量计算方法 (cooling capacity calculation method)" type="Required" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;要使用的空气温度预测方法。&lt;/P&gt;&lt;P&gt;The air temperature predictor method to use.&lt;/P&gt;&lt;P&gt;可选值 (Options):&lt;/P&gt;&lt;P&gt;  • factors (factors): Use the weighted shade, albedo, and ETI factors as a temperature predictor (for daytime temperatures).&lt;/P&gt;&lt;P&gt;  • intensity (intensity): Use building intensity as a temperature predictor (for nighttime temperatures).&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="do_energy_valuation" displayname="运行能源节约评估 (run energy savings valuation)" type="Required" direction="Input" datatype="Boolean">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;运行节能评估模型。&lt;/P&gt;&lt;P&gt;Run the energy savings valuation model.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="building_vector_path" displayname="建筑 (buildings)" type="Optional" direction="Input" datatype="Feature Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;已建基础设施足迹的地图。如果选择运行能源节约评估，则需要。&lt;/P&gt;&lt;P&gt;A map of built infrastructure footprints. Required if Run Energy Savings Valuation is selected.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): do_energy_valuation&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): do_energy_valuation&lt;/P&gt;&lt;P&gt;允许几何类型 (Geometry): MULTIPOLYGON, POLYGON&lt;/P&gt;&lt;P&gt;矢量字段规范 (Fields): type (integer)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="energy_consumption_table_path" displayname="能源消耗表 (energy consumption table)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;每种建筑类型的能源消耗数据表格。如果选择运行能源节约评估，则需要。&lt;/P&gt;&lt;P&gt;A table of energy consumption data for each building type. Required if Run Energy Savings Valuation is selected.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): do_energy_valuation&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): do_energy_valuation&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): type (integer), consumption (number), cost (number)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="do_productivity_valuation" displayname="运行工作效率评估 (run work productivity valuation)" type="Required" direction="Input" datatype="Boolean">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;运行工作生产力评估模型。&lt;/P&gt;&lt;P&gt;Run the work productivity valuation model.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="avg_rel_humidity" displayname="平均相对湿度 (average relative humidity)" type="Optional" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;所关注的时间段内的平均相对湿度。如果选择了运行工作生产力评估，则需要。&lt;/P&gt;&lt;P&gt;The average relative humidity over the time period of interest. Required if Run Work Productivity Valuation is selected.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): do_productivity_valuation&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): do_productivity_valuation&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): 0 &amp;lt;= value &amp;lt;= 100&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="cc_weight_shade" displayname="阴影权重 (shade weight)" type="Optional" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;计算冷却能力指数时适用于阴凉处的相对权重。如果没有提供，默认为0.6。&lt;/P&gt;&lt;P&gt;The relative weight to apply to shade when calculating the cooling capacity index. If not provided, defaults to 0.6.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="cc_weight_albedo" displayname="反照率权重 (albedo weight)" type="Optional" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;计算冷却能力指数时应用于反照率的相对权重。如果没有提供，默认为0.2。&lt;/P&gt;&lt;P&gt;The relative weight to apply to albedo when calculating the cooling capacity index. If not provided, defaults to 0.2.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="cc_weight_eti" displayname="蒸发权重 (evapotranspiration weight)" type="Optional" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;计算冷却能力指数时，应用于ETI的相对权重。如果没有提供，默认为0.2。&lt;/P&gt;&lt;P&gt;The relative weight to apply to ETI when calculating the cooling capacity index. If not provided, defaults to 0.2.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+    </parameters>
+    <summary>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;
+    The InVEST Urban Cooling model calculates an index of heat mitigation based
+    on shade, evapotranspiration, and albedo, as well as distance from cooling
+    islands (e.g., parks). The index is used to estimate temperature reduction
+    by vegetation. Optionally, the model estimates the value of the heat
+    mitigation service using two valuation methods: energy consumption and/or
+    work productivity.
+    &lt;/P&gt;&lt;P&gt;官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/urban_cooling_model.html&lt;/P&gt;&lt;/DIV&gt;</summary>
+    <usage>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;模型 ID: urban_cooling_model | Python 模块: natcap.invest.urban_cooling_model.urban_cooling_model&lt;/P&gt;&lt;P&gt;支持直接输入 ArcGIS Pro 地图图层、File Geodatabase (.gdb) 栅格/要素及标准 GeoTIFF/Shapefile/GeoPackage。&lt;/P&gt;&lt;P&gt;主要输出文件 (Outputs):&lt;/P&gt;&lt;P&gt;  • T_air.tif: Map of air temperature with air mixing.&lt;/P&gt;&lt;P&gt;  • hm.tif: Map of heat mitigation index.&lt;/P&gt;&lt;P&gt;  • cc.tif: Map of cooling capacity&lt;/P&gt;&lt;P&gt;  • uhi_results.shp: A copy of the input Area of Interest vector with additional fields.&lt;/P&gt;&lt;P&gt;  • buildings_with_stats.shp: A copy of the input vector “Building Footprints” with additional fields.&lt;/P&gt;&lt;P&gt;  • intermediate/cc_park.tif: Map of cooling capacity decayed by proximity to greenspace&lt;/P&gt;&lt;P&gt;  • intermediate/cc_masked_green_areas.tif: Cooling capacity map masked by non-green areas&lt;/P&gt;&lt;P&gt;  • intermediate/T_air_nomix.tif: Map of air temperature without air mixing.&lt;/P&gt;&lt;P&gt;  • intermediate/eti.tif: Map of the evapotranspiration index.&lt;/P&gt;&lt;P&gt;  • intermediate/wbgt.tif: Map of wet bulb globe temperature.&lt;/P&gt;&lt;P&gt;  • intermediate/reprojected_aoi.shp: The Area of Interest vector reprojected to the spatial reference of the LULC.&lt;/P&gt;&lt;P&gt;  • intermediate/reprojected_buildings.shp: The buildings vector reprojected to the spatial reference of the LULC.&lt;/P&gt;&lt;/DIV&gt;</usage>
+  </tool>
+  <dataIdInfo>
+    <idCitation>
+      <resTitle>城市降温 (Urban Cooling)</resTitle>
+    </idCitation>
+    <idAbs>
+    The InVEST Urban Cooling model calculates an index of heat mitigation based
+    on shade, evapotranspiration, and albedo, as well as distance from cooling
+    islands (e.g., parks). The index is used to estimate temperature reduction
+    by vegetation. Optionally, the model estimates the value of the heat
+    mitigation service using two valuation methods: energy consumption and/or
+    work productivity.
+    </idAbs>
+  </dataIdInfo>
+</metadata>

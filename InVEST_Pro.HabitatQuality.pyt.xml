@@ -1,0 +1,53 @@
+<?xml version='1.0' encoding='utf-8'?>
+<metadata xml:lang="zh">
+  <Esri>
+    <CreaDate>20261211</CreaDate>
+    <CreaTime>15295700</CreaTime>
+    <ArcGISFormat>1.0</ArcGISFormat>
+    <SyncOnce>TRUE</SyncOnce>
+    <ModDate>20261211</ModDate>
+    <ModTime>152957</ModTime>
+  </Esri>
+  <tool name="HabitatQuality" displayname="生境质量 (Habitat Quality)" toolboxalias="invest">
+    <parameters>
+      <param name="load_paramset_file" displayname="从参数集/日志自动填充参数 (Load .invs.json / Logfile)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;可选：选择一个 InVEST 参数集 (.invs.json) 或运行日志 (.txt)，工具将自动填充对应参数。&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="workspace_dir" displayname="workspace directory" type="Required" direction="Input" datatype="Folder">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;将写入所有模型输出文件的文件夹。如果这个文件夹不存在，将创建它。如果数据已经存在于文件夹中，它将被覆盖。&lt;/P&gt;&lt;P&gt;The folder where all the model&amp;#x27;s output files will be written. If this folder does not exist, it will be created. If data already exists in the folder, it will be overwritten.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="results_suffix" displayname="文件后缀 (file suffix)" type="Optional" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;后缀，它将附加到所有输出文件名。区分模型运行很有用。&lt;/P&gt;&lt;P&gt;Suffix that will be appended to all output file names. Useful to differentiate between model runs.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="lulc_cur_path" displayname="现状土地覆盖 (current land cover)" type="Required" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;目前LULC的地图。该栅格中的所有数值都必须在敏感度表中有相应的条目。&lt;/P&gt;&lt;P&gt;Map of LULC at present. All values in this raster must have corresponding entries in the Sensitivity table.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="lulc_fut_path" displayname="未来土地覆盖 (future land cover)" type="Optional" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;未来情景下的LULC地图。该栅格中的所有数值必须在敏感度表中有相应的条目。必须使用与当前LULC地图中相同的分类方案和代码。&lt;/P&gt;&lt;P&gt;Map of LULC in a future scenario. All values in this raster must have corresponding entries in the Sensitivity Table. Must use the same classification scheme and codes as in the Current LULC map.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="lulc_bas_path" displayname="基线土地覆盖 (baseline land cover)" type="Optional" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;基线情景下的LULC地图，当时密集的景观管理相对罕见。该栅格中的所有数值必须在敏感度表中有相应的条目。必须使用与当前LULC地图中相同的分类方案和代码。&lt;/P&gt;&lt;P&gt;Map of LULC in a baseline scenario, when intensive landscape management was relatively rare. All values in this raster must have corresponding entries in the Sensitivity table. Must use the same classification scheme and codes as in the Current LULC map.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="threats_table_path" displayname="威胁表格 (threats table)" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;表将每个感兴趣威胁的属性和映射。路径相对于威胁表路径。&lt;/P&gt;&lt;P&gt;Table mapping each threat of interest to its properties and distribution maps. Paths are relative to the threats table path.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): threat (string), max_dist (number), weight (ratio), decay (option_string), cur_path (raster), fut_path (raster), base_path (raster)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="access_vector_path" displayname="威胁的可达性 (accessibility to threats)" type="Optional" direction="Input" datatype="Feature Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;法律、制度、社会和物理障碍对威胁的相对保护。任何未被多边形覆盖的单元格将被设置为1。&lt;/P&gt;&lt;P&gt;Map of the relative protection that legal, institutional, social, and physical barriers provide against threats. Any cells not covered by a polygon will be set to 1.&lt;/P&gt;&lt;P&gt;允许几何类型 (Geometry): MULTIPOLYGON, POLYGON&lt;/P&gt;&lt;P&gt;矢量字段规范 (Fields): access (ratio)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="sensitivity_table_path" displayname="敏感性表格 (sensitivity table)" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Table mapping each LULC class to data about the species&amp;#x27; habitat preference and threat sensitivity in areas with that LULC.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): lucode (integer), name (string), habitat (ratio), [THREAT] (ratio)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="half_saturation_constant" displayname="半包和常数 (half-saturation constant)" type="Required" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;退化公式中使用的半饱和常数。&lt;/P&gt;&lt;P&gt;Half-saturation constant used in the degradation equation.&lt;/P&gt;&lt;P&gt;单位 (Units): unitless&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): value &amp;gt; 0&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+    </parameters>
+    <summary>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/habitat_quality.html&lt;/P&gt;&lt;/DIV&gt;</summary>
+    <usage>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;模型 ID: habitat_quality | Python 模块: natcap.invest.habitat_quality.habitat_quality&lt;/P&gt;&lt;P&gt;支持直接输入 ArcGIS Pro 地图图层、File Geodatabase (.gdb) 栅格/要素及标准 GeoTIFF/Shapefile/GeoPackage。&lt;/P&gt;&lt;P&gt;主要输出文件 (Outputs):&lt;/P&gt;&lt;P&gt;  • deg_sum_c.tif: Relative level of habitat degradation on the current landscape.&lt;/P&gt;&lt;P&gt;  • deg_sum_f.tif: Relative level of habitat degradation on the future landscape.&lt;/P&gt;&lt;P&gt;  • quality_c.tif: Relative level of habitat quality on the current landscape.&lt;/P&gt;&lt;P&gt;  • quality_f.tif: Relative level of habitat quality on the future landscape.&lt;/P&gt;&lt;P&gt;  • new_cover_c.tif: Masked current land cover&lt;/P&gt;&lt;P&gt;  • new_cover_f.tif: Masked future land cover&lt;/P&gt;&lt;P&gt;  • rarity_c.tif: Relative habitat rarity on the current landscape vis-a-vis the baseline map. The grid cell&amp;#x27;s values are defined between a range of 0 and 1 where 0.5 indicates no abundance change between the baseline and current or projected map. Values between 0 and 0.5 indicate a habitat is more abundant and the closer the value is to 0 the lesser the likelihood that the preservation of that habitat type on the current or future landscape is important to biodiversity conservation. Values between 0.5 and 1 indicate a habitat is less abundant and the closer the value is to 1 the greater the likelihood that the preservation of that habitat type on the current or future landscape is important to biodiversity conservation.&lt;/P&gt;&lt;P&gt;  • rarity_f.tif: Relative habitat rarity on the future landscape vis-a-vis the baseline map. The grid cell&amp;#x27;s values are defined between a range of 0 and 1 where 0.5 indicates no abundance change between the baseline and current or projected map. Values between 0 and 0.5 indicate a habitat is more abundant and the closer the value is to 0 the lesser the likelihood that the preservation of that habitat type on the current or future landscape is important to biodiversity conservation. Values between 0.5 and 1 indicate a habitat is less abundant and the closer the value is to 1 the greater the likelihood that the preservation of that habitat type on the current or future landscape is important to biodiversity conservation.&lt;/P&gt;&lt;P&gt;  • rarity_c.csv: Table of rarity values by LULC code for the current landscape.&lt;/P&gt;&lt;P&gt;  • rarity_f.csv: Table of rarity values by LULC code for the future landscape.&lt;/P&gt;&lt;P&gt;  • intermediate/access_layer.tif: Rasterized access map&lt;/P&gt;&lt;P&gt;  • intermediate/access_projected_to_lulc_cur.gpkg: Access vector reprojected to LULC projection&lt;/P&gt;&lt;/DIV&gt;</usage>
+  </tool>
+  <dataIdInfo>
+    <idCitation>
+      <resTitle>生境质量 (Habitat Quality)</resTitle>
+    </idCitation>
+    <idAbs>官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/habitat_quality.html</idAbs>
+  </dataIdInfo>
+</metadata>

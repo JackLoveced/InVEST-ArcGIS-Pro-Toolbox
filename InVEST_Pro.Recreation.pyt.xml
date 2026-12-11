@@ -1,0 +1,59 @@
+<?xml version='1.0' encoding='utf-8'?>
+<metadata xml:lang="zh">
+  <Esri>
+    <CreaDate>20261211</CreaDate>
+    <CreaTime>15295700</CreaTime>
+    <ArcGISFormat>1.0</ArcGISFormat>
+    <SyncOnce>TRUE</SyncOnce>
+    <ModDate>20261211</ModDate>
+    <ModTime>152957</ModTime>
+  </Esri>
+  <tool name="Recreation" displayname="旅游:娱乐和旅游 (Visitation: Recreation and Tourism)" toolboxalias="invest">
+    <parameters>
+      <param name="load_paramset_file" displayname="从参数集/日志自动填充参数 (Load .invs.json / Logfile)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;可选：选择一个 InVEST 参数集 (.invs.json) 或运行日志 (.txt)，工具将自动填充对应参数。&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="workspace_dir" displayname="workspace directory" type="Required" direction="Input" datatype="Folder">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;将写入所有模型输出文件的文件夹。如果这个文件夹不存在，将创建它。如果数据已经存在于文件夹中，它将被覆盖。&lt;/P&gt;&lt;P&gt;The folder where all the model&amp;#x27;s output files will be written. If this folder does not exist, it will be created. If data already exists in the folder, it will be overwritten.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="results_suffix" displayname="文件后缀 (file suffix)" type="Optional" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;后缀，它将附加到所有输出文件名。区分模型运行很有用。&lt;/P&gt;&lt;P&gt;Suffix that will be appended to all output file names. Useful to differentiate between model runs.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="aoi_path" displayname="感兴趣的区域 (area of interest)" type="Required" direction="Input" datatype="Feature Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;汇总和总结最终结果的区域地图。&lt;/P&gt;&lt;P&gt;A map of areas over which to aggregate and summarize the final results.&lt;/P&gt;&lt;P&gt;允许几何类型 (Geometry): MULTIPOLYGON, POLYGON&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="start_year" displayname="起始年份 (start year)" type="Required" direction="Input" datatype="Long">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Year at which to start user-day calculations. Calculations start on the first day of the year. Year must be in the range 2012 - 2017, and must be less than or equal to the End Year.&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): 2012 &amp;lt;= value &amp;lt;= 2017&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="end_year" displayname="结束年份 (end year)" type="Required" direction="Input" datatype="Long">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Year at which to end user-day calculations. Calculations continue through the last day of the year. Year must be in the range 2012 - 2017, and must be greater than or equal to the Start Year.&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): 2012 &amp;lt;= value &amp;lt;= 2017&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="compute_regression" displayname="计算回归 (compute regression)" type="Optional" direction="Input" datatype="Boolean">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;使用预测表和情景表（如果提供）运行回归模型。&lt;/P&gt;&lt;P&gt;Run the regression model using the predictor table and scenario table, if provided.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="predictor_table_path" displayname="预测表 (predictor table)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;一个将预测器ID映射到空间文件及其预测器度量类型的表格。文件路径可以是绝对的，也可以是相对于该表的。&lt;/P&gt;&lt;P&gt;A table that maps predictor IDs to spatial files and their predictor metric types. The file paths can be absolute or relative to the table.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): compute_regression&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): compute_regression&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): id (string), path (raster_or_vector), type (option_string)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="scenario_predictor_table_path" displayname="情景预测表 (scenario predictor table)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;一个未来或替代方案的预测表。将ID映射到文件和它们的类型。文件路径可以是绝对的，也可以是相对于该表的。&lt;/P&gt;&lt;P&gt;A table of future or alternative scenario predictors. Maps IDs to files and their types. The file paths can be absolute or relative to the table.&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): compute_regression&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): id (string), path (raster_or_vector), type (option_string)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="grid_aoi" displayname="网格AOI (grid the AOI)" type="Optional" direction="Input" datatype="Boolean">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;将AOI的多边形划分为同等大小的网格单元，并对这些单元而非原始多边形进行计算。&lt;/P&gt;&lt;P&gt;Divide the AOI polygons into equal-sized grid cells, and compute results for those cells instead of the original polygons.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="grid_type" displayname="网格类型 (grid type)" type="Optional" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;在AOI多边形范围内制作的网格单元的形状。如果选择了网格AOI，则需要。&lt;/P&gt;&lt;P&gt;The shape of grid cells to make within the AOI polygons. Required if Grid AOI is selected.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): grid_aoi&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): grid_aoi&lt;/P&gt;&lt;P&gt;可选值 (Options):&lt;/P&gt;&lt;P&gt;  • square (square)&lt;/P&gt;&lt;P&gt;  • hexagon (hexagon)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="cell_size" displayname="单元大小 (cell size)" type="Optional" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Size of grid cells to make, measured in the projection units of the AOI. If the Grid Type is &amp;#x27;square&amp;#x27;, this is the length of each side of the square. If the Grid Type is &amp;#x27;hexagon&amp;#x27;, this is the hexagon&amp;#x27;s maximal diameter.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): grid_aoi&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): grid_aoi&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): value &amp;gt; 0&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+    </parameters>
+    <summary>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/recreation.html&lt;/P&gt;&lt;/DIV&gt;</summary>
+    <usage>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;模型 ID: recreation | Python 模块: natcap.invest.recreation.recmodel_client&lt;/P&gt;&lt;P&gt;支持直接输入 ArcGIS Pro 地图图层、File Geodatabase (.gdb) 栅格/要素及标准 GeoTIFF/Shapefile/GeoPackage。&lt;/P&gt;&lt;P&gt;主要输出文件 (Outputs):&lt;/P&gt;&lt;P&gt;  • PUD_results.gpkg: Results of photo-user-days aggregations in the AOI.&lt;/P&gt;&lt;P&gt;  • TUD_results.gpkg: Results of twitter-user-days aggregations in the AOI.&lt;/P&gt;&lt;P&gt;  • PUD_monthly_table.csv: Table of monthly photo-user-days in each AOI polygon.&lt;/P&gt;&lt;P&gt;  • TUD_monthly_table.csv: Table of monthly twitter-user-days in each AOI polygon.&lt;/P&gt;&lt;P&gt;  • regression_data.gpkg: AOI polygons with all the variables needed to compute a regression, including predictor attributes and the user-days response variable.&lt;/P&gt;&lt;P&gt;  • regression_summary.txt: 这是回归分析的文本文件输出。它包括每个预测变量的估计值。它还包含一个“服务器 ID 哈希”值，可以用来将 PUD 结果与 PUD 服务器上的数据相关联。如果这些结果用于出版，此哈希值应与结果一起包含以进行可重现性。 (This is a text file output of the regression analysis. It includes estimates for each predictor variable. It also contains a “server id hash” value which can be used to correlate the PUD result with the data available on the PUD server. If these results are used in publication this hash should be included with the results for reproducibility.)&lt;/P&gt;&lt;P&gt;  • regression_coefficients.csv: Regression coefficients table&lt;/P&gt;&lt;P&gt;  • scenario_results.gpkg: Results of scenario, including the predictor data used in the scenario and the predicted visitation patterns for the scenario.&lt;/P&gt;&lt;P&gt;  • intermediate/aoi.gpkg: 输入AOI的副本，如果适用的话，以网格化显示。 (Copy of the input AOI, gridded if applicable.)&lt;/P&gt;&lt;P&gt;  • intermediate/aoi.zip: 压缩的AOI (Compressed AOI)&lt;/P&gt;&lt;P&gt;  • intermediate/[PREDICTOR].json: 每个多边形内的汇总预测值 (aggregated predictor values within each polygon)&lt;/P&gt;&lt;P&gt;  • intermediate/predictor_estimates.json: 预测器估计值 (Predictor estimates)&lt;/P&gt;&lt;/DIV&gt;</usage>
+  </tool>
+  <dataIdInfo>
+    <idCitation>
+      <resTitle>旅游:娱乐和旅游 (Visitation: Recreation and Tourism)</resTitle>
+    </idCitation>
+    <idAbs>官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/recreation.html</idAbs>
+  </dataIdInfo>
+</metadata>

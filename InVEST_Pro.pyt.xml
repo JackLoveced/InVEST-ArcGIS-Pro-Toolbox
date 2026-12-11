@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<metadata xml:lang="zh">
+  <Esri>
+    <CreaDate>20261211</CreaDate>
+    <CreaTime>15295700</CreaTime>
+    <ArcGISFormat>1.0</ArcGISFormat>
+    <SyncOnce>TRUE</SyncOnce>
+    <ModDate>20261211</ModDate>
+    <ModTime>152957</ModTime>
+  </Esri>
+  <toolbox name="InVEST_Pro" alias="invest">
+    <toolsets />
+  </toolbox>
+  <dataIdInfo>
+    <idCitation>
+      <resTitle>InVEST Ecosystem Services Toolbox (Portable)</resTitle>
+    </idCitation>
+    <idAbs>基于 natcap/invest 的便携式 ArcGIS Pro 全功能工具箱，适配任意版本 ArcGIS Pro，无需独立安装 InVEST 桌面端。</idAbs>
+  </dataIdInfo>
+</metadata>

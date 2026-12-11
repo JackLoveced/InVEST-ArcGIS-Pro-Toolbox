@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8'?>
+<metadata xml:lang="zh">
+  <Esri>
+    <CreaDate>20261211</CreaDate>
+    <CreaTime>15300300</CreaTime>
+    <ArcGISFormat>1.0</ArcGISFormat>
+    <SyncOnce>TRUE</SyncOnce>
+    <ModDate>20261211</ModDate>
+    <ModTime>153003</ModTime>
+  </Esri>
+  <tool name="ValidateDatastackTool" displayname="验证参数集 (Validate Datastack)" toolboxalias="invest">
+    <parameters>
+      <param name="datastack_path" displayname="参数集 / 归档 / 日志文件 (.invs.json / .tar.gz / .txt)" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;参数集 / 归档 / 日志文件 (.invs.json / .tar.gz / .txt)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="fail_on_error" displayname="存在错误时返回工具失败状态 (Fail Tool on Validation Errors)" type="Optional" direction="Input" datatype="Boolean">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;存在错误时返回工具失败状态 (Fail Tool on Validation Errors)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+    </parameters>
+    <summary>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;调用 InVEST 官方 validate() 检查 .invs.json / 归档 / 日志中的全部参数与空间重叠。&lt;/P&gt;&lt;/DIV&gt;</summary>
+  </tool>
+  <dataIdInfo>
+    <idCitation>
+      <resTitle>验证参数集 (Validate Datastack)</resTitle>
+    </idCitation>
+  </dataIdInfo>
+</metadata>

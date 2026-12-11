@@ -1,0 +1,78 @@
+<?xml version='1.0' encoding='utf-8'?>
+<metadata xml:lang="zh">
+  <Esri>
+    <CreaDate>20261211</CreaDate>
+    <CreaTime>15295700</CreaTime>
+    <ArcGISFormat>1.0</ArcGISFormat>
+    <SyncOnce>TRUE</SyncOnce>
+    <ModDate>20261211</ModDate>
+    <ModTime>152957</ModTime>
+  </Esri>
+  <tool name="Carbon" displayname="碳储存和封存 (Carbon Storage and Sequestration)" toolboxalias="invest">
+    <parameters>
+      <param name="load_paramset_file" displayname="从参数集/日志自动填充参数 (Load .invs.json / Logfile)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;可选：选择一个 InVEST 参数集 (.invs.json) 或运行日志 (.txt)，工具将自动填充对应参数。&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="workspace_dir" displayname="workspace directory" type="Required" direction="Input" datatype="Folder">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;将写入所有模型输出文件的文件夹。如果这个文件夹不存在，将创建它。如果数据已经存在于文件夹中，它将被覆盖。&lt;/P&gt;&lt;P&gt;The folder where all the model&amp;#x27;s output files will be written. If this folder does not exist, it will be created. If data already exists in the folder, it will be overwritten.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="results_suffix" displayname="文件后缀 (file suffix)" type="Optional" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;后缀，它将附加到所有输出文件名。区分模型运行很有用。&lt;/P&gt;&lt;P&gt;Suffix that will be appended to all output file names. Useful to differentiate between model runs.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="lulc_bas_path" displayname="baseline LULC" type="Required" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;A map of LULC for the baseline scenario, which must occur prior to the alternate scenario. All values in this raster must have corresponding entries in the Carbon Pools table.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="carbon_pools_path" displayname="碳库 (carbon pools)" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;将每个LULC代码映射到该LULC类型的碳库数据的表格。&lt;/P&gt;&lt;P&gt;A table that maps each LULC code to carbon pool data for that LULC type.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): lucode (integer), c_above (number), c_below (number), c_soil (number), c_dead (number)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="calc_sequestration" displayname="计算封存 (calculate sequestration)" type="Optional" direction="Input" datatype="Boolean">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Run sequestration analysis. This requires inputs of LULC maps for both baseline and alternate scenarios. Required if run valuation model is selected.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): do_valuation&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="lulc_alt_path" displayname="alternate LULC" type="Optional" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;A map of LULC for the alternate scenario, which must occur after the baseline scenario. All values in this raster must have corresponding entries in the Carbon Pools table. This raster must align with the Baseline LULC raster. Required if Calculate Sequestration is selected.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): calc_sequestration&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): calc_sequestration&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="do_valuation" displayname="运行估价模型 (run valuation model)" type="Optional" direction="Input" datatype="Boolean">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Calculate net present value for the alternate scenario and report it in the final HTML document.&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): calc_sequestration&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="lulc_bas_year" displayname="baseline LULC year" type="Optional" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;The calendar year of the baseline scenario depicted in the baseline LULC map. Must be &amp;lt; alternate LULC year. Required if Run Valuation model is selected.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): do_valuation&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): do_valuation&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): float(value).is_integer()&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="lulc_alt_year" displayname="alternate LULC year" type="Optional" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;The calendar year of the alternate scenario depicted in the alternate LULC map. Must be &amp;gt; baseline LULC year. Required if Run Valuation model is selected.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): do_valuation&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): do_valuation&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): float(value).is_integer()&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="price_per_metric_ton_of_c" displayname="碳的价格 (price of carbon) [currency units/t]" type="Optional" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;碳的价格。如果选择运行评估模型，则需要。&lt;/P&gt;&lt;P&gt;The present value of carbon. Required if Run Valuation model is selected.&lt;/P&gt;&lt;P&gt;单位 (Units): currency units/t&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): do_valuation&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): do_valuation&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="discount_rate" displayname="年度市场贴现率 (annual market discount rate)" type="Optional" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;The annual market discount rate in the price of carbon, which reflects society&amp;#x27;s preference for immediate benefits over future benefits. Required if Run Valuation model is selected. This assumes that the baseline scenario is current and the alternate scenario is in the future.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): do_valuation&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): do_valuation&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="rate_change" displayname="年度价格变化 (annual price change)" type="Optional" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;The relative annual change of the price of carbon. Required if Run Valuation model is selected.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): do_valuation&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): do_valuation&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+    </parameters>
+    <summary>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;
+    The InVEST Carbon Storage and Sequestration model uses maps of land use
+    along with stocks in four carbon pools (aboveground biomass,
+    belowground biomass, soil, and dead organic matter) to estimate the
+    amount of carbon stored in a landscape at baseline or the amount of
+    carbon sequestered over time. Optionally, the market or social value of
+    sequestered carbon, its annual rate of change, and a discount rate can
+    be used to estimate the value of this ecosystem service to society.
+    &lt;/P&gt;&lt;P&gt;官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/carbonstorage.html&lt;/P&gt;&lt;/DIV&gt;</summary>
+    <usage>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;模型 ID: carbon | Python 模块: natcap.invest.carbon.carbon&lt;/P&gt;&lt;P&gt;支持直接输入 ArcGIS Pro 地图图层、File Geodatabase (.gdb) 栅格/要素及标准 GeoTIFF/Shapefile/GeoPackage。&lt;/P&gt;&lt;P&gt;主要输出文件 (Outputs):&lt;/P&gt;&lt;P&gt;  • c_storage_bas.tif: Raster showing the amount of carbon stored in each pixel for the baseline scenario. It is a sum of all of the carbon pools provided by the biophysical table.&lt;/P&gt;&lt;P&gt;  • c_storage_alt.tif: Raster showing the amount of carbon stored in each pixel for the alternate scenario. It is a sum of all of the carbon pools provided by the biophysical table.&lt;/P&gt;&lt;P&gt;  • c_change_bas_alt.tif: Raster showing the difference in carbon stored between the alternate landscape and the baseline landscape. In this map some values may be negative and some positive. Positive values indicate sequestered carbon, negative values indicate carbon that was lost.&lt;/P&gt;&lt;P&gt;  • npv_alt.tif: Raster showing the economic value of carbon sequestered between the baseline and the alternate landscape dates.&lt;/P&gt;&lt;P&gt;  • raster_values_summary.csv: Table summarizing output raster total values, units, and filenames.&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/c_above_bas.tif: Raster of aboveground carbon values in the baseline scenario, mapped from the Carbon Pools table to the LULC.&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/c_above_alt.tif: Raster of aboveground carbon values in the alternate scenario, mapped from the Carbon Pools table to the LULC.&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/c_below_bas.tif: Raster of belowground carbon values in the baseline scenario, mapped from the Carbon Pools table to the LULC.&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/c_below_alt.tif: Raster of belowground carbon values in the alternate scenario, mapped from the Carbon Pools table to the LULC.&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/c_soil_bas.tif: Raster of soil carbon values in the baseline scenario, mapped from the Carbon Pools table to the LULC.&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/c_soil_alt.tif: Raster of soil carbon values in the alternate scenario, mapped from the Carbon Pools table to the LULC.&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/c_dead_bas.tif: Raster of dead matter carbon values in the baseline scenario, mapped from the Carbon Pools table to the LULC.&lt;/P&gt;&lt;/DIV&gt;</usage>
+  </tool>
+  <dataIdInfo>
+    <idCitation>
+      <resTitle>碳储存和封存 (Carbon Storage and Sequestration)</resTitle>
+    </idCitation>
+    <idAbs>
+    The InVEST Carbon Storage and Sequestration model uses maps of land use
+    along with stocks in four carbon pools (aboveground biomass,
+    belowground biomass, soil, and dead organic matter) to estimate the
+    amount of carbon stored in a landscape at baseline or the amount of
+    carbon sequestered over time. Optionally, the market or social value of
+    sequestered carbon, its annual rate of change, and a discount rate can
+    be used to estimate the value of this ecosystem service to society.
+    </idAbs>
+  </dataIdInfo>
+</metadata>

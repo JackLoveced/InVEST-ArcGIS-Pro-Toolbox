@@ -1,0 +1,59 @@
+<?xml version='1.0' encoding='utf-8'?>
+<metadata xml:lang="zh">
+  <Esri>
+    <CreaDate>20261211</CreaDate>
+    <CreaTime>15295700</CreaTime>
+    <ArcGISFormat>1.0</ArcGISFormat>
+    <SyncOnce>TRUE</SyncOnce>
+    <ModDate>20261211</ModDate>
+    <ModTime>152957</ModTime>
+  </Esri>
+  <tool name="Stormwater" displayname="城市雨水滞留 (Urban Stormwater Retention)" toolboxalias="invest">
+    <parameters>
+      <param name="load_paramset_file" displayname="从参数集/日志自动填充参数 (Load .invs.json / Logfile)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;可选：选择一个 InVEST 参数集 (.invs.json) 或运行日志 (.txt)，工具将自动填充对应参数。&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="workspace_dir" displayname="workspace directory" type="Required" direction="Input" datatype="Folder">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;将写入所有模型输出文件的文件夹。如果这个文件夹不存在，将创建它。如果数据已经存在于文件夹中，它将被覆盖。&lt;/P&gt;&lt;P&gt;The folder where all the model&amp;#x27;s output files will be written. If this folder does not exist, it will be created. If data already exists in the folder, it will be overwritten.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="results_suffix" displayname="文件后缀 (file suffix)" type="Optional" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;后缀，它将附加到所有输出文件名。区分模型运行很有用。&lt;/P&gt;&lt;P&gt;Suffix that will be appended to all output file names. Useful to differentiate between model runs.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="lulc_path" displayname="土地使用/土地覆盖 (land use/land cover)" type="Required" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;土地利用/土地覆盖代码栅格地图。 每种土地利用/土地覆盖类型必须用一个唯一的整数代码来表示。&lt;/P&gt;&lt;P&gt;Map of land use/land cover codes. Each land use/land cover type must be assigned a unique integer code.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="soil_group_path" displayname="土壤水文组 (soil hydrologic group)" type="Required" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;土壤水文组的地图。栅格的值可以是1、2、3或4，分别对应于土壤水文组A、B、C或D。&lt;/P&gt;&lt;P&gt;Map of soil hydrologic groups. Pixels may have values 1, 2, 3, or 4, corresponding to soil hydrologic groups A, B, C, or D, respectively.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="precipitation_path" displayname="降水 (precipitation) [mm/year]" type="Required" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;年平均降水量地图。&lt;/P&gt;&lt;P&gt;Map of average annual precipitation.&lt;/P&gt;&lt;P&gt;单位 (Units): mm/year&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="biophysical_table" displayname="生物物理表 (Biophysical table)" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;将LULC栅格中的每个LULC代码与该LULC类别的生物物理数据进行映射的表格。如果你为任何土壤组提供渗滤系数列（PE_[X]），你必须为所有四个土壤组提供。&lt;/P&gt;&lt;P&gt;Table mapping each LULC code found in the LULC raster to biophysical data about that LULC class. If you provide the percolation coefficient column (PE_[X]) for any soil group, you must provide it for all four soil groups.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): lucode (integer), emc_[POLLUTANT] (number), rc_a (ratio), rc_b (ratio), rc_c (ratio), rc_d (ratio), pe_a (ratio), pe_b (ratio), pe_c (ratio), pe_d (ratio), is_connected (boolean)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="adjust_retention_ratios" displayname="调整保留率 (Adjust retention ratios)" type="Required" direction="Input" datatype="Boolean">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;如果为真，则调整保留率。调整算法考虑了附近不透水表面的排水影响，这些不透水表面直接与城市人工排水道相连（通常是道路、停车场等）。&lt;/P&gt;&lt;P&gt;If true, adjust retention ratios. The adjustment algorithm accounts for drainage effects of nearby impervious surfaces which are directly connected to artifical urban drainage channels (typically roads, parking lots, etc.) Connected impervious surfaces are indicated by the is_connected columnin the biophysical table and/or the road centerlines vector.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="retention_radius" displayname="保留半径 (Retention radius)" type="Optional" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Radius around each pixel to adjust retention ratios. Measured in raster coordinate system units. For the adjustment algorithm, a pixel is &amp;#x27;near&amp;#x27; a connected impervious surface if its centerpoint is within this radius of connected-impervious LULC and/or a road centerline.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): adjust_retention_ratios&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): adjust_retention_ratios&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="road_centerlines_path" displayname="道路中心线 (Road centerlines)" type="Optional" direction="Input" datatype="Feature Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;道路中心线地图&lt;/P&gt;&lt;P&gt;Map of road centerlines&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): adjust_retention_ratios&lt;/P&gt;&lt;P&gt;参数启用条件 (Enabled When): adjust_retention_ratios&lt;/P&gt;&lt;P&gt;允许几何类型 (Geometry): LINESTRING, MULTILINESTRING&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="aggregate_areas_path" displayname="感兴趣的区域 (area of interest)" type="Optional" direction="Input" datatype="Feature Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;汇总结果的区域（通常是流域或污水流域）。汇总的数据是：平均保留率和总保留量；如果提供了渗滤数据，则提供平均渗滤率和总渗滤量；如果提供了重置成本，则提供总保留价值；以及所提供的每种污染物的总避免污染负荷。&lt;/P&gt;&lt;P&gt;Areas over which to aggregate results (typically watersheds or sewersheds). The aggregated data are: average retention ratio and total retention volume; average percolation ratio and total percolation volume if percolation data was provided; total retention value if replacement cost was provided; and total avoided pollutant load for each pollutant provided.&lt;/P&gt;&lt;P&gt;允许几何类型 (Geometry): MULTIPOLYGON, POLYGON&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="replacement_cost" displayname="替换费用 (Replacement cost) [currency units/m³]" type="Optional" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;雨水保留装置的更换费用&lt;/P&gt;&lt;P&gt;Replacement cost of stormwater retention devices&lt;/P&gt;&lt;P&gt;单位 (Units): currency units/m³&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+    </parameters>
+    <summary>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/stormwater.html&lt;/P&gt;&lt;/DIV&gt;</summary>
+    <usage>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;模型 ID: stormwater | Python 模块: natcap.invest.stormwater.stormwater&lt;/P&gt;&lt;P&gt;支持直接输入 ArcGIS Pro 地图图层、File Geodatabase (.gdb) 栅格/要素及标准 GeoTIFF/Shapefile/GeoPackage。&lt;/P&gt;&lt;P&gt;主要输出文件 (Outputs):&lt;/P&gt;&lt;P&gt;  • retention_ratio.tif: 从LULC栅格和生物物理表的RC_x列导出的暴雨滞留比地图。 (Map of the stormwater retention ratio, derived from the LULC raster and biophysical table RC_x columns.)&lt;/P&gt;&lt;P&gt;  • adjusted_retention_ratio.tif: 根据&amp;#x27;滞留比、比率平均值、临近道路&amp;#x27;和&amp;#x27;临近不透水LULC&amp;#x27;中间输出的方程(124)计算得出的调整后的滞留比地图。 (Map of the adjusted retention ratio, calculated according to equation (124) from the ‘retention_ratio, ratio_average, near_road’, and ‘near_impervious_lulc’ intermediate outputs.)&lt;/P&gt;&lt;P&gt;  • retention_volume.tif: 滞留容积地图。 (Map of retention volume.)&lt;/P&gt;&lt;P&gt;  • percolation_ratio.tif: 通过将LULC和土壤组栅格与生物物理表进行交叉参考得出的渗透比地图。 (Map of percolation ratio derived by cross-referencing the LULC and soil group rasters with the biophysical table.)&lt;/P&gt;&lt;P&gt;  • percolation_volume.tif: 渗透（潜在含水层补给）容积地图。 (Map of percolation (potential aquifer recharge) volume.)&lt;/P&gt;&lt;P&gt;  • runoff_ratio.tif: 雨水径流比率图。这与“retention_ratio.tif”相反。 (Map of the stormwater runoff ratio. This is the inverse of ‘retention_ratio.tif’)&lt;/P&gt;&lt;P&gt;  • runoff_volume.tif: 径流体积图。 (Map of runoff volume.)&lt;/P&gt;&lt;P&gt;  • retention_value.tif: 蓄水值图。 (Map of the value of water retained.)&lt;/P&gt;&lt;P&gt;  • aggregate_data.gpkg: 聚合数据图。这与聚合区域输入向量相同，但每个面都具有聚合数据的附加字段。 (Map of aggregate data. This is identical to the aggregate areas input vector, but each polygon is given additional fields with the aggregate data.)&lt;/P&gt;&lt;P&gt;  • avoided_pollutant_load_[POLLUTANT].tif: Avoided load of each pollutant&lt;/P&gt;&lt;P&gt;  • actual_pollutant_load_[POLLUTANT].tif: Actual load of each pollutant&lt;/P&gt;&lt;P&gt;  • intermediate/lulc_aligned.tif: 土壤组栅格输入的副本，裁剪至三个栅格输入的交点。 (Copy of the soil group raster input, cropped to the intersection of the three raster inputs.)&lt;/P&gt;&lt;/DIV&gt;</usage>
+  </tool>
+  <dataIdInfo>
+    <idCitation>
+      <resTitle>城市雨水滞留 (Urban Stormwater Retention)</resTitle>
+    </idCitation>
+    <idAbs>官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/stormwater.html</idAbs>
+  </dataIdInfo>
+</metadata>

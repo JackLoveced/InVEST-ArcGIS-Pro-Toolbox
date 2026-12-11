@@ -1,0 +1,56 @@
+<?xml version='1.0' encoding='utf-8'?>
+<metadata xml:lang="zh">
+  <Esri>
+    <CreaDate>20261211</CreaDate>
+    <CreaTime>15295700</CreaTime>
+    <ArcGISFormat>1.0</ArcGISFormat>
+    <SyncOnce>TRUE</SyncOnce>
+    <ModDate>20261211</ModDate>
+    <ModTime>152957</ModTime>
+  </Esri>
+  <tool name="CropProductionRegression" displayname="农作物生产: 回归 (Crop Production: Regression)" toolboxalias="invest">
+    <parameters>
+      <param name="load_paramset_file" displayname="从参数集/日志自动填充参数 (Load .invs.json / Logfile)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;可选：选择一个 InVEST 参数集 (.invs.json) 或运行日志 (.txt)，工具将自动填充对应参数。&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="workspace_dir" displayname="workspace directory" type="Required" direction="Input" datatype="Folder">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;将写入所有模型输出文件的文件夹。如果这个文件夹不存在，将创建它。如果数据已经存在于文件夹中，它将被覆盖。&lt;/P&gt;&lt;P&gt;The folder where all the model&amp;#x27;s output files will be written. If this folder does not exist, it will be created. If data already exists in the folder, it will be overwritten.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="results_suffix" displayname="文件后缀 (file suffix)" type="Optional" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;后缀，它将附加到所有输出文件名。区分模型运行很有用。&lt;/P&gt;&lt;P&gt;Suffix that will be appended to all output file names. Useful to differentiate between model runs.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="regression_yield_csv_table" displayname="Regression Yield CSV Table" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;A table that maps each crop name to the corresponding regression yield table. Each path may be either a relative path pointing to a local file, or a URL pointing to a remote file. You do not need to create this table; it is provided for you in the sample data.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): crop_name (option_string), path (csv)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="observed_yield_raster_table" displayname="Observed Yield Raster Table" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;A table that maps each crop name to the corresponding observed yield raster. Each path may be either a relative path pointing to a local file, or a URL pointing to a remote file. You do not need to create this table; it is provided for you in the sample data.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): crop_name (option_string), path (raster)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="climate_bin_raster_table" displayname="Climate Bin Raster Table" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;A table that maps each crop name to the corresponding climate bin raster. Each path may be either a relative path pointing to a local file, or a URL pointing to a remote file. You do not need to create this table; it is provided for you in the sample data.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): crop_name (option_string), path (raster)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="crop_nutrient_table" displayname="Crop Nutrient Table" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;A table that lists amounts of nutrients in each crop. You do not need to create this table; it is provided for you in the sample data.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): crop_name (option_string), percentrefuse (percent), protein (number), lipid (number), energy (number), ca (number), fe (number), mg (number), ph (number), k (number), na (number), zn (number), cu (number), fl (number), mn (number), se (number), vita (number), betac (number), alphac (number), vite (number), crypto (number), lycopene (number), lutein (number), betat (number), gammat (number), deltat (number), vitc (number), thiamin (number), riboflavin (number), niacin (number), pantothenic (number), vitb6 (number), folate (number), vitb12 (number), vitk (number)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="landcover_raster_path" displayname="土地使用/土地覆盖 (land use/land cover)" type="Required" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;土地利用/土地覆盖代码栅格地图。 每种土地利用/土地覆盖类型必须用一个唯一的整数代码来表示。&lt;/P&gt;&lt;P&gt;Map of land use/land cover codes. Each land use/land cover type must be assigned a unique integer code.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="landcover_to_crop_table_path" displayname="LULC与作物对应表 (LULC to crop table)" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;一个表将每个LULC代码从LULC映射到代表在该LULC类中生长的作物的10个规范作物名称中的一个。&lt;/P&gt;&lt;P&gt;A table that maps each LULC code from the LULC map to one of the 10 canonical crop names representing the crop grown in that LULC class.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): lucode (integer), crop_name (option_string)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="fertilization_rate_table_path" displayname="施肥率表 (fertilization rate table)" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;将作物与化肥施用量相对应的表格。&lt;/P&gt;&lt;P&gt;A table that maps crops to fertilizer application rates.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): crop_name (option_string), nitrogen_rate (number), phosphorus_rate (number), potassium_rate (number)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="aggregate_polygon_path" displayname="感兴趣的区域 (area of interest)" type="Optional" direction="Input" datatype="Feature Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;汇总和总结最终结果的区域地图。&lt;/P&gt;&lt;P&gt;A map of areas over which to aggregate and summarize the final results.&lt;/P&gt;&lt;P&gt;允许几何类型 (Geometry): MULTIPOLYGON, POLYGON&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+    </parameters>
+    <summary>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/crop_production.html&lt;/P&gt;&lt;/DIV&gt;</summary>
+    <usage>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;模型 ID: crop_production_regression | Python 模块: natcap.invest.crop_production_regression.crop_production_regression&lt;/P&gt;&lt;P&gt;支持直接输入 ArcGIS Pro 地图图层、File Geodatabase (.gdb) 栅格/要素及标准 GeoTIFF/Shapefile/GeoPackage。&lt;/P&gt;&lt;P&gt;主要输出文件 (Outputs):&lt;/P&gt;&lt;P&gt;  • aggregate_results.csv: Table of results aggregated by&lt;/P&gt;&lt;P&gt;  • result_table.csv: Table of results aggregated by crop&lt;/P&gt;&lt;P&gt;  • [CROP]_observed_production.tif: Observed yield for the given crop&lt;/P&gt;&lt;P&gt;  • [CROP]_regression_production.tif: Modeled yield for the given crop&lt;/P&gt;&lt;P&gt;  • intermediate_output/aggregate_vector.shp: Copy of input AOI vector&lt;/P&gt;&lt;P&gt;  • intermediate_output/clipped_[CROP]_climate_bin_map.tif: Climate bin map for the given crop, clipped to the LULC extent&lt;/P&gt;&lt;P&gt;  • intermediate_output/[CROP]_[PARAMETER]_coarse_regression_parameter.tif: Regression parameter for the given crop at the coarse resolution of the climate bin map&lt;/P&gt;&lt;P&gt;  • intermediate_output/[CROP]_[PARAMETER]_interpolated_regression_parameter.tif: Regression parameter for the given crop, interpolated to the resolution of the landcover map&lt;/P&gt;&lt;P&gt;  • intermediate_output/[CROP]_clipped_observed_yield.tif: Observed yield for the given crop, clipped to the extent of the landcover map&lt;/P&gt;&lt;P&gt;  • intermediate_output/[CROP]_interpolated_observed_yield.tif: Observed yield for the given crop, interpolated to the resolution of the landcover map&lt;/P&gt;&lt;P&gt;  • intermediate_output/[CROP]_nitrogen_yield.tif: Nitrogen-dependent crop yield&lt;/P&gt;&lt;P&gt;  • intermediate_output/[CROP]_phosphorus_yield.tif: Phosphorus-dependent crop yield&lt;/P&gt;&lt;/DIV&gt;</usage>
+  </tool>
+  <dataIdInfo>
+    <idCitation>
+      <resTitle>农作物生产: 回归 (Crop Production: Regression)</resTitle>
+    </idCitation>
+    <idAbs>官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/crop_production.html</idAbs>
+  </dataIdInfo>
+</metadata>

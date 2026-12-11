@@ -1,0 +1,59 @@
+<?xml version='1.0' encoding='utf-8'?>
+<metadata xml:lang="zh">
+  <Esri>
+    <CreaDate>20261211</CreaDate>
+    <CreaTime>15295700</CreaTime>
+    <ArcGISFormat>1.0</ArcGISFormat>
+    <SyncOnce>TRUE</SyncOnce>
+    <ModDate>20261211</ModDate>
+    <ModTime>152957</ModTime>
+  </Esri>
+  <tool name="ScenarioGeneratorProximity" displayname="场景生成器:基于接近性 (Scenario Generator: Proximity Based)" toolboxalias="invest">
+    <parameters>
+      <param name="load_paramset_file" displayname="从参数集/日志自动填充参数 (Load .invs.json / Logfile)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;可选：选择一个 InVEST 参数集 (.invs.json) 或运行日志 (.txt)，工具将自动填充对应参数。&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="workspace_dir" displayname="workspace directory" type="Required" direction="Input" datatype="Folder">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;将写入所有模型输出文件的文件夹。如果这个文件夹不存在，将创建它。如果数据已经存在于文件夹中，它将被覆盖。&lt;/P&gt;&lt;P&gt;The folder where all the model&amp;#x27;s output files will be written. If this folder does not exist, it will be created. If data already exists in the folder, it will be overwritten.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="results_suffix" displayname="文件后缀 (file suffix)" type="Optional" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;后缀，它将附加到所有输出文件名。区分模型运行很有用。&lt;/P&gt;&lt;P&gt;Suffix that will be appended to all output file names. Useful to differentiate between model runs.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="base_lulc_path" displayname="基准LULC图 (base LULC map)" type="Required" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;生成场景的基本映射。&lt;/P&gt;&lt;P&gt;Base map from which to generate scenarios.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="aoi_path" displayname="感兴趣的区域 (area of interest)" type="Optional" direction="Input" datatype="Feature Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;运行转换的区域。如果只希望在Base LULC映射的子区域中进行更改，则提供此输入。&lt;/P&gt;&lt;P&gt;Area over which to run the conversion. Provide this input if change is only desired in a subregion of the Base LULC map.&lt;/P&gt;&lt;P&gt;允许几何类型 (Geometry): MULTIPOLYGON, POLYGON&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="area_to_convert" displayname="可转换的最大面积 (maximum area to convert) [ha]" type="Required" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;最大面积转为农业。&lt;/P&gt;&lt;P&gt;Maximum area to be converted to agriculture.&lt;/P&gt;&lt;P&gt;单位 (Units): ha&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): value &amp;gt; 0&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="focal_landcover_codes" displayname="焦点土地覆盖代码 (focal landcover codes)" type="Required" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;A space-separated list of LULC codes that are used to determine the proximity when referring to &amp;#x27;towards&amp;#x27; or &amp;#x27;away&amp;#x27; from the base landcover codes&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="convertible_landcover_codes" displayname="可转换的土地覆盖代码 (convertible landcover codes)" type="Required" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;A space-separated list of LULC codes that can be converted to agriculture.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="replacement_lucode" displayname="替换的土地覆盖代码 (replacement landcover code)" type="Required" direction="Input" datatype="Long">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;栖息地要转换为的LULC代码。&lt;/P&gt;&lt;P&gt;The LULC code to which habitat will be converted.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="convert_farthest_from_edge" displayname="从最远的边开始转换 (convert farthest from edge)" type="Required" direction="Input" datatype="Boolean">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Convert the &amp;#x27;convertible&amp;#x27; landcover codes starting at the furthest pixel from the &amp;#x27;focal&amp;#x27; land cover areas and working inwards.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="convert_nearest_to_edge" displayname="最接近边的转换 (convert nearest to edge)" type="Required" direction="Input" datatype="Boolean">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Convert the &amp;#x27;convertible&amp;#x27; landcover codes starting at the nearest pixels to the &amp;#x27;focal&amp;#x27; land cover areas and working outwards.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="n_fragmentation_steps" displayname="转换步骤数量 (number of conversion steps)" type="Required" direction="Input" datatype="Long">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;在碎片场景中，模拟将感兴趣的栖息地碎片化所应采取的步骤数。此参数用于将转换模拟划分为所请求的最大区域的相等子区域。在每一个子步骤中，从基本的土地覆盖编码重新计算距离变换。如果基类型也是可转换类型，这可能会影响最终结果。&lt;/P&gt;&lt;P&gt;The number of steps that the simulation should take to fragment the habitat of interest in the fragmentation scenario. This parameter is used to divide the conversion simulation into equal subareas of the requested max area. During each sub-step the distance transform is recalculated from the base landcover codes.  This can affect the final result if the base types are also convertible types.&lt;/P&gt;&lt;P&gt;单位 (Units): unitless&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): value &amp;gt; 0&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+    </parameters>
+    <summary>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/scenario_gen_proximity.html&lt;/P&gt;&lt;/DIV&gt;</summary>
+    <usage>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;模型 ID: scenario_generator_proximity | Python 模块: natcap.invest.scenario_gen_proximity.scenario_gen_proximity&lt;/P&gt;&lt;P&gt;支持直接输入 ArcGIS Pro 地图图层、File Geodatabase (.gdb) 栅格/要素及标准 GeoTIFF/Shapefile/GeoPackage。&lt;/P&gt;&lt;P&gt;主要输出文件 (Outputs):&lt;/P&gt;&lt;P&gt;  • nearest_to_edge.tif: 最接近边缘转换方案的地图。 (Map of the nearest-to-edge conversion scenario.)&lt;/P&gt;&lt;P&gt;  • farthest_from_edge.tif: 最远离边缘转换方案的地图。 (Map of the farthest-from-edge conversion scenario.)&lt;/P&gt;&lt;P&gt;  • nearest_to_edge.csv: 最接近边缘转换方案中每种土地覆盖类别及其转换量的表格。 (Table of land cover classes and the amount of each that was converted for the nearest-to-edge conversion scenario.)&lt;/P&gt;&lt;P&gt;  • farthest_from_edge.csv: Table of land cover classes and the amount of each that was converted for the farthest-from-edge conversion scenario.&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/aoi_masked_lulc.tif: LULC栅格数据掩蔽到AOI范围的副本。 (Copy of the LULC raster masked to the AOI extent.)&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/farthest_from_edge_distance.tif: 到焦点土地覆盖物最远边缘的每个像素的距离地图。 (Map of the distance from each pixel to the farthest edge of the focal landcover.)&lt;/P&gt;&lt;P&gt;  • intermediate_outputs/nearest_to_edge_distance.tif: 到焦点土地覆盖物最近边缘的每个像素的距离地图。 (Map of the distance from each pixel to the nearest edge of the focal landcover.)&lt;/P&gt;&lt;P&gt;  • tmp/non_base_mask.tif: Temporary mask raster for non-base pixels.&lt;/P&gt;&lt;P&gt;  • tmp/base_mask.tif: Temporary mask raster for base pixels.&lt;/P&gt;&lt;P&gt;  • tmp/mask.tif: Temporary mask raster.&lt;/P&gt;&lt;P&gt;  • tmp/gaussian_kernel.tif: Temporary Gaussian kernel raster for smoothing.&lt;/P&gt;&lt;P&gt;  • tmp/distance_from_base_mask_edge.tif: Temporary raster for distance from base mask edge.&lt;/P&gt;&lt;/DIV&gt;</usage>
+  </tool>
+  <dataIdInfo>
+    <idCitation>
+      <resTitle>场景生成器:基于接近性 (Scenario Generator: Proximity Based)</resTitle>
+    </idCitation>
+    <idAbs>官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/scenario_gen_proximity.html</idAbs>
+  </dataIdInfo>
+</metadata>

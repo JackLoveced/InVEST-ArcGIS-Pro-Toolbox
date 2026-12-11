@@ -1,0 +1,6 @@
+{
+  "python_exe": "auto",
+  "language": "bilingual",
+  "default_n_workers": -1,
+  "conda_channel": "conda-forge"
+}

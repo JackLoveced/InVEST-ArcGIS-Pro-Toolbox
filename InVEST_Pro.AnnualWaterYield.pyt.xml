@@ -1,0 +1,85 @@
+<?xml version='1.0' encoding='utf-8'?>
+<metadata xml:lang="zh">
+  <Esri>
+    <CreaDate>20261211</CreaDate>
+    <CreaTime>15295700</CreaTime>
+    <ArcGISFormat>1.0</ArcGISFormat>
+    <SyncOnce>TRUE</SyncOnce>
+    <ModDate>20261211</ModDate>
+    <ModTime>152957</ModTime>
+  </Esri>
+  <tool name="AnnualWaterYield" displayname="年产水量 (Annual Water Yield)" toolboxalias="invest">
+    <parameters>
+      <param name="load_paramset_file" displayname="从参数集/日志自动填充参数 (Load .invs.json / Logfile)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;可选：选择一个 InVEST 参数集 (.invs.json) 或运行日志 (.txt)，工具将自动填充对应参数。&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="workspace_dir" displayname="workspace directory" type="Required" direction="Input" datatype="Folder">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;将写入所有模型输出文件的文件夹。如果这个文件夹不存在，将创建它。如果数据已经存在于文件夹中，它将被覆盖。&lt;/P&gt;&lt;P&gt;The folder where all the model&amp;#x27;s output files will be written. If this folder does not exist, it will be created. If data already exists in the folder, it will be overwritten.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="results_suffix" displayname="文件后缀 (file suffix)" type="Optional" direction="Input" datatype="String">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;后缀，它将附加到所有输出文件名。区分模型运行很有用。&lt;/P&gt;&lt;P&gt;Suffix that will be appended to all output file names. Useful to differentiate between model runs.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="precipitation_path" displayname="降水 (precipitation) [mm/year]" type="Required" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;年平均降水量地图。&lt;/P&gt;&lt;P&gt;Map of average annual precipitation.&lt;/P&gt;&lt;P&gt;单位 (Units): mm/year&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="eto_path" displayname="reference evapotranspiration [mm]" type="Required" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Map of reference evapotranspiration values.&lt;/P&gt;&lt;P&gt;单位 (Units): mm&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="depth_to_root_rest_layer_path" displayname="根系限制层的深度 (root restricting layer depth) [mm]" type="Required" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;根系限制层深度图，由于物理或化学特性，根系渗透受到强烈抑制的土壤深度。&lt;/P&gt;&lt;P&gt;Map of root restricting layer depth, the soil depth at which root penetration is strongly inhibited because of physical or chemical characteristics.&lt;/P&gt;&lt;P&gt;单位 (Units): mm&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="pawc_path" displayname="植物可用水分含量 (plant available water content)" type="Required" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;植物可用水分含量图，即可储存在土壤剖面中的、可供植物使用的那部分水。&lt;/P&gt;&lt;P&gt;Map of plant available water content, the fraction of water that can be stored in the soil profile that is available to plants.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="lulc_path" displayname="土地使用/土地覆盖 (land use/land cover)" type="Required" direction="Input" datatype="Raster Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;Map of land use/land cover codes. Each land use/land cover type must be assigned a unique integer code. All values in this raster must have corresponding entries in the Biophysical Table.&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="biophysical_table_path" displayname="生物物理表 (biophysical table)" type="Required" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;LULC生物物理参数表。LULC栅格中的所有值都必须在该表中有相应的条目。&lt;/P&gt;&lt;P&gt;Table of biophysical parameters for each LULC class. All values in the LULC raster must have corresponding entries in this table.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): lucode (integer), lulc_veg (integer), root_depth (number), kc (number)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="seasonality_constant" displayname="z参数 (z parameter)" type="Required" direction="Input" datatype="Double">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;季节性因子，代表水文地质特征和降水的季节分布。值的范围通常为1 - 30。&lt;/P&gt;&lt;P&gt;The seasonality factor, representing hydrogeological characterisitics and the seasonal distribution of precipitation. Values typically range from 1 - 30.&lt;/P&gt;&lt;P&gt;单位 (Units): unitless&lt;/P&gt;&lt;P&gt;数值约束 (Constraint): value &amp;gt; 0&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="watersheds_path" displayname="流域 (watersheds)" type="Required" direction="Input" datatype="Feature Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;流域边界图，以便每个流域排水到一个兴趣点，在那里水电生产将被分析。&lt;/P&gt;&lt;P&gt;Map of watershed boundaries, such that each watershed drains to a point of interest where hydropower production will be analyzed.&lt;/P&gt;&lt;P&gt;允许几何类型 (Geometry): MULTIPOLYGON, POLYGON&lt;/P&gt;&lt;P&gt;矢量字段规范 (Fields): ws_id (integer)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="sub_watersheds_path" displayname="流域 (sub-watersheds)" type="Optional" direction="Input" datatype="Feature Layer">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;流域地图中每个流域内的小流域边界图。&lt;/P&gt;&lt;P&gt;Map of subwatershed boundaries within each watershed in the Watersheds map.&lt;/P&gt;&lt;P&gt;允许几何类型 (Geometry): MULTIPOLYGON, POLYGON&lt;/P&gt;&lt;P&gt;矢量字段规范 (Fields): subws_id (integer)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="demand_table_path" displayname="水需求表 (water demand table)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;A table of water demand for each LULC class. Each LULC code in the LULC raster must have a corresponding row in this table.  Required if &amp;#x27;valuation_table_path&amp;#x27; is provided.&lt;/P&gt;&lt;P&gt;条件必填规则 (Conditional Required): valuation_table_path&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): lucode (integer), demand (number)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+      <param name="valuation_table_path" displayname="水电估价表 (hydropower valuation table)" type="Optional" direction="Input" datatype="File">
+        <dialogReference>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;将每个流域映射到其水电站的相关估值参数的表格。&lt;/P&gt;&lt;P&gt;A table mapping each watershed to the associated valuation parameters for its hydropower station.&lt;/P&gt;&lt;P&gt;CSV 表列规范 (Columns): ws_id (integer), efficiency (ratio), fraction (ratio), height (number), kw_price (number), cost (number), time_span (number), discount (percent)&lt;/P&gt;&lt;/DIV&gt;</dialogReference>
+      </param>
+    </parameters>
+    <summary>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;
+    The Annual Water Yield (AWY) model estimates the annual average quantity of water
+    produced by a watershed. The economic model then estimates the value of the water
+    yield for reservoir hydropower production. It calculates the relative contribution
+    of each land parcel to annual average water yield and production of hydropower,
+    values this contribution in terms of energy production, and calculates the net
+    present value of hydropower production over the life of the reservoir.
+    Spatially-explicit outputs of relative water yields can identify areas contributing
+    the most to hydropower value and inform how changes in the landscape will alter
+    that contribution.
+    &lt;/P&gt;&lt;P&gt;官方用户指南 (InVEST User Guide): https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/annual_water_yield.html&lt;/P&gt;&lt;/DIV&gt;</summary>
+    <usage>&lt;DIV STYLE="text-align:Left;"&gt;&lt;P&gt;模型 ID: annual_water_yield | Python 模块: natcap.invest.annual_water_yield.annual_water_yield&lt;/P&gt;&lt;P&gt;支持直接输入 ArcGIS Pro 地图图层、File Geodatabase (.gdb) 栅格/要素及标准 GeoTIFF/Shapefile/GeoPackage。&lt;/P&gt;&lt;P&gt;主要输出文件 (Outputs):&lt;/P&gt;&lt;P&gt;  • output/watershed_results_wyield.shp: Shapefile containing biophysical output values per watershed.&lt;/P&gt;&lt;P&gt;  • output/watershed_results_wyield.csv: Table containing biophysical output values per watershed.&lt;/P&gt;&lt;P&gt;  • output/subwatershed_results_wyield.shp: Shapefile containing biophysical output values per subwatershed.&lt;/P&gt;&lt;P&gt;  • output/subwatershed_results_wyield.csv: Table containing biophysical output values per subwatershed.&lt;/P&gt;&lt;P&gt;  • output/per_pixel/fractp.tif: The fraction of precipitation that actually evapotranspires at the pixel level.&lt;/P&gt;&lt;P&gt;  • output/per_pixel/aet.tif: Estimated actual evapotranspiration per pixel.&lt;/P&gt;&lt;P&gt;  • intermediate/demand.tif: Water demand per pixel.&lt;/P&gt;&lt;P&gt;  • output/per_pixel/wyield.tif: Estimated water yield per pixel.&lt;/P&gt;&lt;P&gt;  • intermediate/clipped_lulc.tif: Aligned and clipped copy of LULC input.&lt;/P&gt;&lt;P&gt;  • intermediate/depth_to_root_rest_layer.tif: Aligned and clipped copy of root restricting layer depth input.&lt;/P&gt;&lt;P&gt;  • intermediate/eto.tif: Aligned and clipped copy of ET0 input.&lt;/P&gt;&lt;P&gt;  • intermediate/kc_raster.tif: Map of KC values.&lt;/P&gt;&lt;/DIV&gt;</usage>
+  </tool>
+  <dataIdInfo>
+    <idCitation>
+      <resTitle>年产水量 (Annual Water Yield)</resTitle>
+    </idCitation>
+    <idAbs>
+    The Annual Water Yield (AWY) model estimates the annual average quantity of water
+    produced by a watershed. The economic model then estimates the value of the water
+    yield for reservoir hydropower production. It calculates the relative contribution
+    of each land parcel to annual average water yield and production of hydropower,
+    values this contribution in terms of energy production, and calculates the net
+    present value of hydropower production over the life of the reservoir.
+    Spatially-explicit outputs of relative water yields can identify areas contributing
+    the most to hydropower value and inform how changes in the landscape will alter
+    that contribution.
+    </idAbs>
+  </dataIdInfo>
+</metadata>
